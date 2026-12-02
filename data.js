@@ -240,7 +240,7 @@ window.SOSHA_ITEMS = [
     spec: "캠핑장 판매 장작 1망(약 1만 원) + 착화 번개탄 대신 착화제",
     why: "보통 캠핑장에서 사는 게 편해요. 젖은 장작은 연기가 많아서 강아지들이 힘들어해요.",
     newPrice: "1~1.5만 원/망", usedPrice: "-", q: "캠핑 장작" },
-  { id: "extinguisher", cat: "fire", name: "소화기 (소형)", status: "todo", pri: 1,
+  { id: "extinguisher", cat: "fire", name: "소화기 (소형)", status: "owned", pri: 1,
     spec: "스프레이형 or 0.7kg 소형 분말 소화기",
     why: "화로대와 가스를 같이 쓰니 하나는 꼭 차에 두세요.",
     newPrice: "1~2만 원", usedPrice: "-", q: "캠핑 소화기 스프레이" },
