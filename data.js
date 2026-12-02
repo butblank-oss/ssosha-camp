@@ -295,7 +295,7 @@ window.SOSHA_ITEMS = [
     spec: "경량 패딩, 기모 바지, 비니, 불에 강한 면 겉옷(불멍용)",
     why: "패딩 같은 합성 소재는 불똥이 튀면 구멍이 나요. 불멍할 때는 면 소재 겉옷을 덧입어요.",
     newPrice: "-", usedPrice: "-", q: "캠핑 불멍 면 자켓" },
-  { id: "battery", cat: "life", name: "보조배터리 + 멀티 충전기", status: "todo", pri: 2,
+  { id: "battery", cat: "life", name: "보조배터리 + 멀티 충전기", status: "todo", pri: 1,
     spec: "20000mAh 보조배터리 + 3구 USB 충전기(릴선에 연결)",
     why: "랜턴과 헤드랜턴, 휴대폰을 한 번에 충전해요.", newPrice: "3~5만 원", usedPrice: "-", q: "보조배터리 20000" },
 
@@ -390,6 +390,12 @@ window.SOSHA_ITEMS = [
  * keys에 적힌 말이 이미 '샀어요' 기록(구매처·제품명, 직접 추가한 품목 설명)에 있으면 중복으로 보고 건너뛰어요.
  * 전동 그라인더(후추용)·스니커즈는 캠핑 목록에서 뺐어요. */
 window.SOSHA_RECEIPTS = [
+  { id: "finel-official", replaces: "light-2026-12-02-etc", fixWhere: true, where: "파이넬 본사몰", date: "", cond: "신품", how: "", entries: [
+    { add: { id: "c-light-finel", cat: "light", name: "파이넬 N7 미니 가로등 랜턴", why: "스탠드형이라 사이트 바닥이나 테이블 옆을 넓게 밝혀요." }, price: 59000, model: "파이넬 N7 미니 가로등 LED 랜턴", keys: ["파이넬 N7"] },
+  ] },
+  { id: "tarpfan-2026-12-02", where: "", date: "2026-12", cond: "신품", how: "", entries: [
+    { id: "circulator", price: 25000, model: "무선 타프팬 7200mAh, LED 조명·리모컨·C타입 충전", keys: ["7200mAh"] },
+  ] },
   { id: "light-2026-12-02-coupang", where: "쿠팡", date: "", cond: "신품", how: "", entries: [
     { id: "mainlamp", price: 40000, model: "크레모아 3페이스 미니 LED 캠핑랜턴", keys: ["3페이스 미니", "3FACE MINI"] },
   ] },
