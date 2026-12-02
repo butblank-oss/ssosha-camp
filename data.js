@@ -390,6 +390,19 @@ window.SOSHA_ITEMS = [
  * keys에 적힌 말이 이미 '샀어요' 기록(구매처·제품명, 직접 추가한 품목 설명)에 있으면 중복으로 보고 건너뛰어요.
  * 전동 그라인더(후추용)·스니커즈는 캠핑 목록에서 뺐어요. */
 window.SOSHA_RECEIPTS = [
+  { id: "light-2026-12-02-coupang", where: "쿠팡", date: "", cond: "신품", how: "", entries: [
+    { id: "mainlamp", price: 40000, model: "크레모아 3페이스 미니 LED 캠핑랜턴", keys: ["3페이스 미니", "3FACE MINI"] },
+  ] },
+  { id: "light-2026-12-02-etc", where: "", date: "", cond: "", how: "", entries: [
+    { add: { id: "c-light-finel", cat: "light", name: "파이넬 N7 미니 가로등 랜턴", why: "스탠드형이라 사이트 바닥이나 테이블 옆을 넓게 밝혀요." }, price: 59000, model: "파이넬 N7 미니 가로등 LED 랜턴", keys: ["파이넬 N7"] },
+  ] },
+  { id: "light-2026-12-02-daiso", where: "다이소", date: "", cond: "신품", how: "", entries: [
+    { id: "lanternhook", price: 3000, model: "다이소 랜턴걸이", keys: ["다이소 랜턴걸이"] },
+    { id: "headlamp", price: 10000, model: "다이소 헤드랜턴 2개 (5,000원씩)", keys: ["다이소 헤드랜턴"] },
+  ] },
+  { id: "light-2026-12-02-ali", where: "알리", date: "", cond: "신품", how: "", entries: [
+    { add: { id: "c-ali-sublamp", cat: "light", name: "서브랜턴 2개 + 스탠드 (골제로 스타일)", why: "테이블·텐트 입구 보조 조명이에요." }, price: 40000, model: "알리 골제로 스타일 미니랜턴 2개 + 스탠드", keys: ["골제로 스타일"] },
+  ] },
   { id: "kitchen-2026-12-02-daiso", where: "다이소", date: "", cond: "신품", how: "", entries: [
     { id: "torch", price: 3000, model: "다이소 착화 토치", keys: ["착화 토치"] },
     { id: "board", price: 5000, model: "다이소 도마 (칼 5,000원은 다이소 영수증에 따로 있어요)", keys: ["다이소 도마"] },
