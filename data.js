@@ -390,6 +390,13 @@ window.SOSHA_ITEMS = [
  * keys에 적힌 말이 이미 '샀어요' 기록(구매처·제품명, 직접 추가한 품목 설명)에 있으면 중복으로 보고 건너뛰어요.
  * 전동 그라인더(후추용)·스니커즈는 캠핑 목록에서 뺐어요. */
 window.SOSHA_RECEIPTS = [
+  { id: "kitchen-danggeun-fix", replaces: "kitchen-2026-12-02-etc", fixWhere: true, where: "당근", date: "", cond: "중고", how: "", entries: [
+    { id: "dishbag", price: 0, oldModel: "설거지백 (약 5천 원)", model: "설거지백 (당근 단조팩 세트 살 때 덤으로 받음)", keys: ["덤으로 받음"] },
+    { id: "cooler", price: 30000, oldModel: "아이스박스 (약 3만 원)", model: "아이스박스 (당근, 약 3만 원)", keys: ["아이스박스 (당근"] },
+  ] },
+  { id: "tarpfan-danggeun-fix", replaces: "tarpfan-2026-12-02", fixWhere: true, where: "당근", date: "2026-12", cond: "중고", how: "", entries: [
+    { id: "circulator", price: 25000, model: "무선 타프팬 7200mAh, LED 조명·리모컨·C타입 충전", keys: ["7200mAh"] },
+  ] },
   { id: "rope-daiso", where: "다이소", date: "", cond: "신품", how: "", entries: [
     { id: "rope", price: 5000, model: "다이소 여분 스트링 5개 (개당 1천 원)", keys: ["다이소 여분 스트링"] },
   ] },
