@@ -56,7 +56,7 @@
       if (r.replaces && done.has(r.replaces)) {
         r.entries.forEach((e) => {
           const v = e.id && state.items[e.id];
-          if (v && v.purchase && v.purchase.model === e.model && v.purchase.where === r.where && covered(e, e.id)) { delete state.items[e.id]; changed = true; }
+          if (v && v.purchase && v.purchase.model === e.model && (r.fixWhere || (v.purchase.where === r.where && covered(e, e.id)))) { delete state.items[e.id]; changed = true; }
         });
         done.delete(r.replaces);
       }

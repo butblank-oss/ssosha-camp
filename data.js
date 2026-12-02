@@ -389,7 +389,7 @@ window.SOSHA_ITEMS = [
  * keys에 적힌 말이 이미 '샀어요' 기록(구매처·제품명, 직접 추가한 품목 설명)에 있으면 중복으로 보고 건너뛰어요.
  * 전동 그라인더(후추용)·스니커즈는 캠핑 목록에서 뺐어요. */
 window.SOSHA_RECEIPTS = [
-  { id: "coupang-2026-12-02-co", where: "쿠팡", date: "2026-12", cond: "신품", how: "", entries: [
+  { id: "danggeun-2026-12-02-co", replaces: "coupang-2026-12-02-co", fixWhere: true, where: "당근", date: "2026-12", cond: "중고", how: "", entries: [
     { id: "co", price: 10000, model: "귀뚜라미 세이프온 KGD-300B (배터리형, KFI 형식승인 가20-42, -20℃까지 작동)", keys: ["KGD-300B", "세이프온"] },
   ] },
   { id: "coupang-2026-12-02", where: "쿠팡", date: "2026-12", cond: "신품", how: "", entries: [
