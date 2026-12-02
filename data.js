@@ -159,7 +159,8 @@ window.SOSHA_ITEMS = [
   { id: "burner", cat: "kitchen", name: "가스버너", status: "owned", pri: 1,
     spec: "부탄가스 버너 (보유)", why: "이미 있어요. 겨울엔 가스를 바꾸고 바람막이를 함께 쓰면 돼요.",
     newPrice: "-", usedPrice: "-", q: "캠핑 버너" },
-  { id: "isoburner", cat: "kitchen", name: "이소가스 버너", status: "todo", pri: 1,
+  { id: "isoburner", cat: "kitchen", name: "이소가스 버너 (콜맨 파워하우스 LP 2버너 II)", status: "owned", pri: 1,
+    purchase: { where: "", price: null, cond: "", how: "", model: "콜맨 파워하우스 LP 2버너 스토브 II 레드 (버너당 약 3,500kcal/h × 2, 약 4.2kg)" },
     spec: "OD캔(둥근 이소가스)용 호스형 버너. 가스캔이 옆에 따로 놓여서 넘어질 걱정이 적고, 겨울에 캔을 보온하기도 쉬워요",
     why: "겨울 캠핑은 이소가스로 가기로 했어요. 둥근 이소가스는 지금 가진 부탄 버너에 꽂히지 않아서 이소가스용 버너가 꼭 있어야 해요. 호스형은 가스캔을 버너 옆 바닥에 두니까 무게중심이 낮아 안전하고, 캔에 보온 커버를 씌우기도 좋아요.",
     newPrice: "3~6만 원", usedPrice: "2~3만 원", q: "코베아 캠프1 이소가스 버너" },
@@ -389,6 +390,10 @@ window.SOSHA_ITEMS = [
  * keys에 적힌 말이 이미 '샀어요' 기록(구매처·제품명, 직접 추가한 품목 설명)에 있으면 중복으로 보고 건너뛰어요.
  * 전동 그라인더(후추용)·스니커즈는 캠핑 목록에서 뺐어요. */
 window.SOSHA_RECEIPTS = [
+  { id: "29cm-2026-11-12", where: "29CM", date: "2026-11", cond: "신품", how: "", entries: [
+    { add: { id: "c-29cm-igtburner", cat: "kitchen", name: "IGT 3구 버너 (파이브스타)", why: "IGT 테이블에 끼워 쓰는 이소가스 호스형 3구 버너예요." }, price: 49900, model: "파이브스타 3구 캠핑버너 IGT 고화력 강염 (카키)", keys: ["파이브스타 3구"] },
+    { add: { id: "c-29cm-igtplate", cat: "kitchen", name: "IGT 원버너 플레이트 0.5 하프 유닛", why: "IGT 빈칸을 막거나 작은 버너를 올려요." }, price: 17500, model: "파이브스타 IGT 원버너 플레이트 0.5 하프 유닛", keys: ["하프 유닛"] },
+  ] },
   { id: "danggeun-2026-12-02-co", replaces: "coupang-2026-12-02-co", fixWhere: true, where: "당근", date: "2026-12", cond: "중고", how: "", entries: [
     { id: "co", price: 10000, model: "귀뚜라미 세이프온 KGD-300B (배터리형, KFI 형식승인 가20-42, -20℃까지 작동)", keys: ["KGD-300B", "세이프온"] },
   ] },
