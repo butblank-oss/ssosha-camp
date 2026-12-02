@@ -376,6 +376,11 @@ window.SOSHA_ITEMS = [
  * keys에 적힌 말이 이미 '샀어요' 기록(구매처·제품명, 직접 추가한 품목 설명)에 있으면 중복으로 보고 건너뛰어요.
  * 전동 그라인더(후추용)·스니커즈는 캠핑 목록에서 뺐어요. */
 window.SOSHA_RECEIPTS = [
+  { id: "coupang-2026-12-02", where: "쿠팡", date: "2026-12", cond: "신품", how: "", entries: [
+    { id: "groundsheet", price: 9210, model: "가드맨 양면코팅 타포린 방수포 2×3m (알베르게 이너·원터치 밑)", keys: ["가드맨"] },
+    { id: "foammat", price: 17810, model: "코멧 3단 폴딩 엠보싱 캠핑매트 대형 240×200cm (반품 상품)", keys: ["코멧 3단", "폴딩 엠보싱"] },
+    { add: { id: "c-coupang-livingtarp", cat: "shelter", name: "거실 타포린 3×4m", why: "알베르게 거실(바닥 없는 쪽)에 깔아 냉기·흙을 막아요. 스킨 안쪽으로 접어 넣어요." }, price: 11410, model: "코멧 빅사이즈 아웃도어 타포린 방수천막 3×4m 그레이", keys: ["코멧 빅사이즈", "타포린 방수천막"] },
+  ] },
   { id: "daiso-2026-11-04-v2", replaces: "daiso-2026-11-04", where: "다이소", date: "2026-11", cond: "신품", how: "매장", entries: [
     { id: "gas", price: 10000, model: "캠핑 이소가스 420g ×2 + 썬 캠핑 이소가스 230g ×2", keys: ["이소가스 420", "썬 이소가스", "썬 캠핑 이소가스"] },
     { id: "tongs", price: 5000, model: "스테인리스 다용도집게 33cm + 바비큐 숯 집게 55cm", keys: ["숯집게", "숯 집게"] },
