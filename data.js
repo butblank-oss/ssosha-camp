@@ -390,6 +390,16 @@ window.SOSHA_ITEMS = [
  * keys에 적힌 말이 이미 '샀어요' 기록(구매처·제품명, 직접 추가한 품목 설명)에 있으면 중복으로 보고 건너뛰어요.
  * 전동 그라인더(후추용)·스니커즈는 캠핑 목록에서 뺐어요. */
 window.SOSHA_RECEIPTS = [
+  { id: "table-ali", where: "알리", date: "", cond: "신품", how: "", entries: [
+    { id: "table1", price: 20000, model: "메쉬 테이블 (알리, 약 2만 원)", keys: ["메쉬 테이블 (알리"] },
+  ] },
+  { id: "fire-coupang", where: "쿠팡", date: "", cond: "신품", how: "", entries: [
+    { add: { id: "c-coupang-rolltable", cat: "furniture", name: "롤 테이블", why: "메인 식탁이에요. 메쉬 테이블은 사이드로 써요." }, price: 20000, model: "롤형 캠핑 테이블 (쿠팡, 약 2만 원)", keys: ["롤형 캠핑 테이블"] },
+    { id: "firepit", price: 30000, model: "화로대 (쿠팡, 약 3만 원)", keys: ["화로대 (쿠팡"] },
+  ] },
+  { id: "fire-daiso", where: "다이소", date: "", cond: "신품", how: "", entries: [
+    { id: "gloves", price: 5000, model: "다이소 내열장갑", keys: ["다이소 내열장갑"] },
+  ] },
   { id: "chairs-coupang", where: "쿠팡", date: "", cond: "신품", how: "", entries: [
     { id: "chairs", price: 40000, model: "캠핑의자 2개 (쿠팡, 개당 약 2만 원)", keys: ["캠핑의자 2개 (쿠팡"] },
   ] },
