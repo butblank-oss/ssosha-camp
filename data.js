@@ -68,7 +68,7 @@ window.SOSHA_ITEMS = [
     spec: "단조팩 30cm 6개(스트링, 바람 받는 쪽) + 20cm 4개(바닥 모서리) + 팩 뽑기 고리가 달린 망치",
     why: "기본 팩은 약해서 휘어요. 텐트 바닥 모서리는 힘을 적게 받아서 20cm로 충분하지만, 바람을 받는 스트링과 겨울철 얼거나 푸석한 땅에서는 30cm가 훨씬 덜 뽑혀요. 동계까지 생각하면 30cm 위주로 사는 게 맞아요. 나중에 리빙쉘처럼 큰 텐트로 바꿔도 그대로 쓸 수 있어요.",
     newPrice: "팩 10개 2.5~4만 원, 망치 1~2만 원", usedPrice: "세트 1.5~2.5만 원", q: "단조팩 30cm" },
-  { id: "rope", cat: "shelter", name: "스트링(로프) + 스토퍼", status: "todo", pri: 1,
+  { id: "rope", cat: "shelter", name: "스트링(로프) + 스토퍼", status: "owned", pri: 1,
     spec: "4mm 반사 스트링 4m × 6줄, 길이 조절 스토퍼 포함",
     why: "원터치 텐트는 바람에 약해서 스트링으로 사방을 잡아줘야 안정돼요. 밤에 걸려 넘어지지 않도록 반사 소재를 고르세요.",
     newPrice: "1~1.5만 원", usedPrice: "-", q: "캠핑 스트링 반사 4mm" },
@@ -285,13 +285,13 @@ window.SOSHA_ITEMS = [
     newPrice: "-", usedPrice: "-", q: "캠핑 무드등" },
 
   /* ---------- 생활·위생 ---------- */
-  { id: "toiletry", cat: "life", name: "세면도구 파우치", status: "todo", pri: 2,
+  { id: "toiletry", cat: "life", name: "세면도구 파우치", status: "owned", pri: 2,
     spec: "걸 수 있는 세면 파우치 + 수건 2", why: "캠핑 전용으로 하나 만들어두면 챙기기 편해요.",
     newPrice: "1~2만 원", usedPrice: "-", q: "걸이형 세면 파우치" },
-  { id: "tissue", cat: "life", name: "휴지·물티슈·키친타올", status: "todo", pri: 1,
+  { id: "tissue", cat: "life", name: "휴지·물티슈·키친타올", status: "owned", pri: 1,
     spec: "걸이형 휴지 케이스 + 물티슈 2 + 키친타올 1롤", why: "기름기 닦기, 강아지 발 닦기 등 생각보다 많이 써요.",
     newPrice: "1만 원 내외", usedPrice: "-", q: "캠핑 휴지 케이스" },
-  { id: "clothes", cat: "life", name: "보온 옷", status: "todo", pri: 1,
+  { id: "clothes", cat: "life", name: "보온 옷", status: "owned", pri: 1,
     spec: "경량 패딩, 기모 바지, 비니, 불에 강한 면 겉옷(불멍용)",
     why: "패딩 같은 합성 소재는 불똥이 튀면 구멍이 나요. 불멍할 때는 면 소재 겉옷을 덧입어요.",
     newPrice: "-", usedPrice: "-", q: "캠핑 불멍 면 자켓" },
@@ -390,6 +390,12 @@ window.SOSHA_ITEMS = [
  * keys에 적힌 말이 이미 '샀어요' 기록(구매처·제품명, 직접 추가한 품목 설명)에 있으면 중복으로 보고 건너뛰어요.
  * 전동 그라인더(후추용)·스니커즈는 캠핑 목록에서 뺐어요. */
 window.SOSHA_RECEIPTS = [
+  { id: "trash-naver", where: "네이버", date: "", cond: "신품", how: "", entries: [
+    { id: "trash", price: 5000, model: "쓰레기봉투 걸이 (네이버, 약 5천 원)", keys: ["쓰레기봉투 걸이 (네이버"] },
+  ] },
+  { id: "peg-danggeun", where: "당근", date: "", cond: "중고", how: "", entries: [
+    { id: "peg", price: 20000, model: "단조팩 세트 + 팩망치 (당근 한 세트 2만 원)", keys: ["단조팩 세트 + 팩망치"] },
+  ] },
   { id: "table-ali", where: "알리", date: "", cond: "신품", how: "", entries: [
     { id: "table1", price: 20000, model: "메쉬 테이블 (알리, 약 2만 원)", keys: ["메쉬 테이블 (알리"] },
   ] },
