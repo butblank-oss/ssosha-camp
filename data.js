@@ -390,6 +390,20 @@ window.SOSHA_ITEMS = [
  * keys에 적힌 말이 이미 '샀어요' 기록(구매처·제품명, 직접 추가한 품목 설명)에 있으면 중복으로 보고 건너뛰어요.
  * 전동 그라인더(후추용)·스니커즈는 캠핑 목록에서 뺐어요. */
 window.SOSHA_RECEIPTS = [
+  { id: "kitchen-2026-12-02-daiso", where: "다이소", date: "", cond: "신품", how: "", entries: [
+    { id: "torch", price: 3000, model: "다이소 착화 토치", keys: ["착화 토치"] },
+    { id: "board", price: 5000, model: "다이소 도마 (칼 5,000원은 다이소 영수증에 따로 있어요)", keys: ["다이소 도마"] },
+  ] },
+  { id: "kitchen-2026-12-02-danggeun", where: "당근", date: "", cond: "중고", how: "", entries: [
+    { id: "cutlery", price: 10000, model: "수저·식기 세트 (당근, 약 1만 원)", keys: ["수저·식기 세트"] },
+  ] },
+  { id: "kitchen-2026-12-02-etc", where: "", date: "", cond: "", how: "", entries: [
+    { id: "dishbag", price: 5000, model: "설거지백 (약 5천 원)", keys: ["설거지백 (약"] },
+    { id: "cooler", price: 30000, model: "아이스박스 (약 3만 원)", keys: ["아이스박스 (약"] },
+  ] },
+  { id: "kitchen-2026-12-02-muji", where: "무인양품", date: "", cond: "신품", how: "", entries: [
+    { id: "thorbox", price: 55000, model: "무인양품 수납박스 2개 (합계 약 55,000원)", keys: ["무인양품 수납박스"] },
+  ] },
   { id: "danggeun-coleman", where: "당근", date: "2026-11", cond: "중고", how: "", entries: [
     { id: "isoburner", price: 29000, model: "콜맨 파워하우스 LP 2버너 스토브 II 레드 (버너당 약 3,500kcal/h × 2, 약 4.2kg)", keys: ["파워하우스"] },
   ] },
