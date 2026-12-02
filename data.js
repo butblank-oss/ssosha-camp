@@ -145,7 +145,7 @@ window.SOSHA_ITEMS = [
     newPrice: "-", usedPrice: "3만 원", q: "노스필 등유통 20L",
     purchase: { where: "당근", price: 30000, date: "2026-12", cond: "중고", how: "기타", model: "노스필 20L (등유 약 7L 포함)" } },
   { id: "co", cat: "warm", name: "일산화탄소 경보기", status: "todo", pri: 1,
-    spec: "배터리식 CO 경보기, 텐트 안 머리 높이에 걸기",
+    spec: "KFI 형식승인 배터리형. 이너텐트 안 머리 높이에 걸고, 갈 때마다 테스트 버튼으로 소리 확인. 여분 배터리(DC 3V) 챙기기",
     why: "텐트 안에서 가스나 숯, 등유를 쓰면 잠든 사이 일산화탄소 중독이 일어날 수 있어요. 사람과 강아지 모두를 위한 생명 장비예요. 원터치 텐트 안에서 연소식 난로는 쓰지 마세요.",
     newPrice: "2~4만 원", usedPrice: "-", q: "일산화탄소 경보기 캠핑" },
   { id: "hotpack", cat: "warm", name: "핫팩·수면양말", status: "todo", pri: 2,
@@ -389,6 +389,9 @@ window.SOSHA_ITEMS = [
  * keys에 적힌 말이 이미 '샀어요' 기록(구매처·제품명, 직접 추가한 품목 설명)에 있으면 중복으로 보고 건너뛰어요.
  * 전동 그라인더(후추용)·스니커즈는 캠핑 목록에서 뺐어요. */
 window.SOSHA_RECEIPTS = [
+  { id: "coupang-2026-12-02-co", where: "쿠팡", date: "2026-12", cond: "신품", how: "", entries: [
+    { id: "co", price: 10000, model: "귀뚜라미 세이프온 KGD-300B (배터리형, KFI 형식승인 가20-42, -20℃까지 작동)", keys: ["KGD-300B", "세이프온"] },
+  ] },
   { id: "coupang-2026-12-02", where: "쿠팡", date: "2026-12", cond: "신품", how: "", entries: [
     { id: "groundsheet", price: 9210, model: "가드맨 양면코팅 타포린 방수포 2×3m (알베르게 이너·원터치 밑)", keys: ["가드맨"] },
     { id: "foammat", price: 17810, model: "코멧 3단 폴딩 엠보싱 캠핑매트 대형 240×200cm (반품 상품)", keys: ["코멧 3단", "폴딩 엠보싱"] },
