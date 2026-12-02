@@ -245,7 +245,7 @@ window.SOSHA_ITEMS = [
     spec: "스프레이형 or 0.7kg 소형 분말 소화기",
     why: "화로대와 가스를 같이 쓰니 하나는 꼭 차에 두세요.",
     newPrice: "1~2만 원", usedPrice: "-", q: "캠핑 소화기 스프레이" },
-  { id: "firemat", cat: "fire", name: "방염포 (화로 매트)", status: "todo", pri: 2,
+  { id: "firemat", cat: "fire", name: "방염포 (화로 매트)", status: "owned", pri: 2,
     spec: "100×60cm 이상 실리카 방염포", why: "캠핑장 대부분이 바닥 보호용 방염포를 요구해요. 튄 불씨도 막아줘요.",
     newPrice: "1~2만 원", usedPrice: "-", q: "화로대 방염포" },
 
@@ -300,14 +300,14 @@ window.SOSHA_ITEMS = [
     why: "랜턴과 헤드랜턴, 휴대폰을 한 번에 충전해요.", newPrice: "3~5만 원", usedPrice: "-", q: "보조배터리 20000" },
 
   /* ---------- 강아지 ---------- */
-  { id: "dogleash", cat: "dog", name: "리드줄 고정 앵커 + 와이어 리드", status: "todo", pri: 1, dog: true,
+  { id: "dogleash", cat: "dog", name: "리드줄 고정 앵커 + 와이어 리드", status: "owned", pri: 1, dog: true,
     spec: "땅에 박는 스크류 앵커 + 3~5m 와이어 리드 2개 (씹어도 안 끊어지는 것)",
     why: "캠핑장은 대부분 목줄 필수예요. 사이트 안에서는 자유롭게 움직이되 옆 사이트로는 못 가게 해줘요.",
     newPrice: "2~4만 원", usedPrice: "-", q: "강아지 리드줄 고정 앵커" },
-  { id: "dogbowl", cat: "dog", name: "접이식 물·밥그릇", status: "todo", pri: 1, dog: true,
+  { id: "dogbowl", cat: "dog", name: "접이식 물·밥그릇", status: "owned", pri: 1, dog: true,
     spec: "실리콘 접이식 그릇 2개 + 휴대용 물병", why: "가볍고 납작하게 접혀요.",
     newPrice: "1만 원 내외", usedPrice: "-", q: "강아지 접이식 그릇" },
-  { id: "dogbed", cat: "dog", name: "강아지 방석·담요", status: "todo", pri: 2, dog: true,
+  { id: "dogbed", cat: "dog", name: "강아지 방석·담요", status: "owned", pri: 2, dog: true,
     spec: "방수 바닥 쿠션 or 집에서 쓰던 담요", why: "익숙한 냄새가 나는 담요가 낯선 곳에서 안정감을 줘요.",
     newPrice: "2~4만 원", usedPrice: "-", q: "강아지 방수 쿠션" },
   { id: "dogwear", cat: "dog", name: "강아지 패딩·옷", status: "todo", pri: 2, dog: true,
