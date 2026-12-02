@@ -273,7 +273,7 @@
     cups: "hot-beverage", foodmenu: "pot-of-food", firepit: "fire", gloves: "gloves", wood: "wood", extinguisher: "fire-extinguisher",
     firemat: "fire", table1: "package", chairs: "chair", storage: "package", igt: "cooking", shelf: "package", trash: "wastebasket",
     carabiner: "link", mainlamp: "lantern", headlamp: "flashlight", moodlamp: "candle", toiletry: "toothbrush", tissue: "roll-of-paper",
-    clothes: "coat", battery: "battery", dogleash: "link", dogbowl: "bone", dogbed: "dog-face", dogwear: "coat", dogpoop: "roll-of-paper", dogfence: "dog-face", foammat: "bed", picnicmat: "umbrella-on-ground",
+    clothes: "coat", battery: "battery", dogleash: "link", dogbowl: "bone", dogbed: "dog-face", dogwear: "coat", dogpoop: "roll-of-paper", dogfence: "dog-face", keroheater: "fire", kerocan: "fuel-pump", foammat: "bed", picnicmat: "umbrella-on-ground",
     deckpeg: "hammer", screwpeg: "hammer", thorbox: "package", thortop: "package", thorstand: "package", lanternhook: "lantern", lanternpole: "lantern",
     kitchentool: "cooking", thermo: "thermometer", condtowel: "roll-of-paper", hotwater: "droplet", flask: "hot-beverage",
     dogharness: "link", dogpad: "dog-face", pawwax: "bone", doghouse: "dog-face",
@@ -514,11 +514,12 @@
     const steps = [
       { ids: ["bedding"], t: "겨울엔 침낭·이불부터", d: "동계 침낭(컴포트 -5℃ 이하) 2개, 아니면 두꺼운 집 이불 + 극세사 담요라도 꼭 챙겨요. 추위는 장비보다 잠자리에서 갈려요." },
       { ids: ["groundsheet", "foammat"], t: "바닥 3중 단열", d: "그라운드시트 → 발포매트 → 자충매트 → 전기장판 순서로 깔아요. 원터치 텐트는 바닥 냉기가 제일 큰 약점이에요." },
-      { ids: ["co"], t: "일산화탄소 경보기", d: "텐트 안에서 난방을 하면 꼭 있어야 하는 생명 장비예요. 머리 높이에 걸어요." },
+      hv("keroheater") ? { ids: ["co", "extinguisher"], t: "등유난로 안전 세트 (지금 1순위)", d: "등유난로를 텐트 안에서 쓰려면 일산화탄소 경보기와 소화기가 꼭 있어야 해요. 위쪽 벤틸레이터와 문을 조금 열어 환기하고, 잘 땐 난로를 끄고 전기장판으로 자요." }
+        : { ids: ["co"], t: "일산화탄소 경보기", d: "텐트 안에서 난방을 하면 꼭 있어야 하는 생명 장비예요. 머리 높이에 걸어요." },
       { ids: ["reel", "eblanket"], t: "전기 사이트 준비", d: "누전차단 릴선 + 200W 이하 전기장판이면 영상권 겨울은 편하게 나요. 600W를 넘지 않게 써요." },
       { ids: ["dogpad", "dogwear"], t: "강아지 방한", d: "시츄는 추위에 약해요. 저전력 펫 온열매트와 패딩을 챙겨요." },
       { ids: ["mainlamp", "headlamp"], t: "조명", d: "첫 캠핑 교훈이에요. 메인 랜턴 하나와 1인 1 헤드랜턴이면 조리·철수가 편해요." },
-      { ids: ["heater"], t: "600W 이하 온풍기", d: "전기장판으로 부족한 날 텐트 공기를 데워요. 전도 시 자동 차단되는 것으로 골라요." },
+      { ids: ["heater"], skip: hv("keroheater"), t: "600W 이하 온풍기", d: "전기장판으로 부족한 날 텐트 공기를 데워요. 전도 시 자동 차단되는 것으로 골라요." },
       ...(hv("livingshell") ? [{ ids: ["livingshell"], t: "알베르게 미리 쳐 보기", d: "겨울 1박은 알베르게로 가요. 16kg이라 둘이 같이 들어요. 처음엔 1시간 넘게 걸릴 수 있으니 당일 캠핑이나 낮 시간에 한 번 연습해요. 쳐 봤으면 아래 버튼을 눌러요.", practice: true }] : []),
       { ids: ["shelter"], t: "영하 -5℃ 아래라면 쉘터", skip: hv("livingshell"), d: "텐트를 바꾸지 말고 쉘터를 거실로 쓰고 원터치 텐트를 그 안에 넣어 침실로 써요. 바람과 냉기를 한 겹 더 막아줘요." },
       { ids: ["igt"], t: "IGT로 주방 정리", d: "쉘터까지 갖췄다면 다음은 IGT예요. 조리 공간이 정리돼서 만족도가 높아요." },
@@ -1052,7 +1053,7 @@
   const R = window.SOSHA_RULES || {};
   const CAMP_RULES = {
     base: (R.base || []).concat(["thorbox", "thortop", "lanternpole", "lanternhook", "kitchentool", "dishbag", "toiletry", "tissue", "clothes"]),
-    fire: R.fire || [], winter: (R.winter || []).concat(["foammat", "thermo", "hotwater", "flask", "condtowel"]), winterElec: R.winterElec || [], elec: R.elec || [],
+    fire: R.fire || [], winter: (R.winter || []).concat(["foammat", "thermo", "hotwater", "flask", "condtowel", "keroheater", "kerocan", "extinguisher"]), winterElec: R.winterElec || [], elec: R.elec || [],
     summer: R.summer || [], mild: R.mild || [], nights2: R.nights2 || [], dog: (R.dog || []).concat(["dogharness"]), dogWinter: (R.dogWinter || []).concat(["dogpad", "pawwax"]),
     deck: (R.deck || []).concat(["deckpeg"]),
   };
