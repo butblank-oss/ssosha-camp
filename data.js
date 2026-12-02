@@ -390,6 +390,12 @@ window.SOSHA_ITEMS = [
  * keys에 적힌 말이 이미 '샀어요' 기록(구매처·제품명, 직접 추가한 품목 설명)에 있으면 중복으로 보고 건너뛰어요.
  * 전동 그라인더(후추용)·스니커즈는 캠핑 목록에서 뺐어요. */
 window.SOSHA_RECEIPTS = [
+  { id: "chairs-coupang", where: "쿠팡", date: "", cond: "신품", how: "", entries: [
+    { id: "chairs", price: 40000, model: "캠핑의자 2개 (쿠팡, 개당 약 2만 원)", keys: ["캠핑의자 2개 (쿠팡"] },
+  ] },
+  { id: "chairs-ali", where: "알리", date: "", cond: "신품", how: "", entries: [
+    { add: { id: "c-ali-chairs", cat: "furniture", name: "의자 2개 (추가)", why: "손님용·발받침용 의자예요. 합쳐서 의자 4개예요." }, price: 40000, model: "캠핑의자 2개 (알리, 개당 약 2만 원)", keys: ["캠핑의자 2개 (알리"] },
+  ] },
   { id: "finel-official", replaces: "light-2026-12-02-etc", fixWhere: true, where: "파이넬 본사몰", date: "", cond: "신품", how: "", entries: [
     { add: { id: "c-light-finel", cat: "light", name: "파이넬 N7 미니 가로등 랜턴", why: "스탠드형이라 사이트 바닥이나 테이블 옆을 넓게 밝혀요." }, price: 59000, model: "파이넬 N7 미니 가로등 LED 랜턴", keys: ["파이넬 N7"] },
   ] },
