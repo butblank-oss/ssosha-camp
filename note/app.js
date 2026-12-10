@@ -9,7 +9,9 @@ const ic=(n,cls="")=>`<img class="ic3 ${cls}" src="img/ic/${n}.png" alt="" aria-
 const noEmoji=t=>String(t).replace(/^[^0-9A-Za-z가-힣]+\s*/,"");
 let R={},D=[],PICKS=[],DROP=[],CALLS=[],GC={camps:{}},NEAR=[];
 const byId=id=>D.find(d=>d.id===id);
-const NEEDS=[["fence","🐾 펜스 있는 곳만",d=>d.fence],["fire","🔥 불멍 확인됨",d=>d.fire==="ok"],["w11","⚡ 1100W 이상",d=>d.w11],["h1","🚗 1시간 이내",d=>d.min<=60],["ok","✅ 바로 예약만",d=>d.fit==="ok"],["clean","👍 후기 주의 빼기",d=>!d.rv||!["bad","warn"].includes(d.rv.lv)],["heat","🌡️ 난로 대여",d=>d.heat&&d.heat.st==="ok"],["day","☀️ 당일 가능",d=>d.daySt?d.daySt==="ok":(d.day||[]).length>0],["dogday","🐶 반려견 동반",dogOk],["noji","🌿 무료·노지",d=>!!d.noji]];
+const stayOk=d=>!d.noji&&d.stay!==false;
+const dayOk=d=>d.noji||(d.daySt?d.daySt==="ok":(d.day||[]).length>0);
+const NEEDS=[["stay","🏕️ 1박 가능",stayOk],["day","☀️ 당일 가능",dayOk],["noji","🌿 무료·노지",d=>!!d.noji],["m40","📍 40분 이내",d=>mins(d)&&mins(d)<=40],["h1","🚗 1시간 이내",d=>mins(d)&&mins(d)<=60],["dogday","🐶 반려견 OK",d=>dogOk(d)],["fire","🔥 장작 OK",d=>d.fire==="ok"],["clean","👍 후기 주의 빼기",d=>!d.rv||!["bad","warn"].includes(d.rv.lv)],["heat","🌡️ 난로 대여",d=>d.heat&&d.heat.st==="ok"],["w11","⚡ 1100W 이상",d=>d.w11],["fence","🐾 펜스",d=>d.fence]];
 const RVL={bad:["🚩","후기 주의"],warn:["⚠️","참고할 단점"],mild:["💬","사소한 단점"],ok:["👍","후기 깨끗"]};
 const CREDIT="사진: 고캠핑(한국관광공사)";const NCREDIT="사진: 네이버(캠핑장 제공)";let NPHOTO={};
 function photoOf(d){const g=gco(d);if(g&&g.img)return {img:g.img,credit:CREDIT};const n=NPHOTO[d.id];if(n&&n.imgs&&n.imgs.length)return {img:n.imgs[0],credit:NCREDIT};return null}
@@ -31,6 +33,8 @@ function withEdits(d){const e=edits[d.id];if(!e)return d;const c={...d,mine:{}};
     if(k==="dog2"){c.dog2=o.st;if(o.t)c.dogT=o.t;if(o.st==="ok")c.fit="ok"}
     else if(k==="fire"){c.fire=o.st;if(o.t)c.fireT=o.t}
     else if(k==="w"){c.wst=o.st;c.w=o.st==="no"?"":(o.t||c.w||"전기 있음");const n=+((o.t||"").match(/(\d{3,4})\s*w/i)||[])[1];if(n)c.w11=n>=1100}
+    else if(k==="sz"){c.szSt=o.st;if(o.t)c.sz=o.t}
+    else if(k==="mt"){c.mtSt=o.st;if(o.t)c.mt=o.t}
     else if(k==="fence"){c.fenceSt=o.st;c.fence=o.st==="ok";if(o.t)c.fenceT=o.t}
     else if(k==="day"){c.daySt=o.st;if(o.t)c.dayT=o.t}
     else if(k==="auto"){c.auto=o.st==="ok"?true:o.st==="check"?"check":false;if(o.t)c.autoT=o.t}
@@ -100,7 +104,7 @@ function links(d){
   return `<nav class="links" aria-label="바로가기" style="--n:${a.length}">${a.map(([l,c,i,u])=>`<a class="lk" href="${esc(u)}" target="_blank" rel="noopener"><b style="background:${c}">${i}</b>${l}</a>`).join("")}</nav>`;
 }
 function pool(){
-  let r=all().filter(d=>view==="saved"?saved.has(d.id):d.near?false:view==="solo"?true:!d.solo);
+  let r=all().filter(d=>view==="saved"?saved.has(d.id):!d.near);
   if(region!=="all")r=r.filter(d=>d.r===region);
   for(const k of need){const f=NEEDS.find(n=>n[0]===k);if(f)r=r.filter(f[2])}
   if(q){const t=q.toLowerCase();r=r.filter(d=>(d.n+d.a+(R[d.r]||[""])[0]).toLowerCase().includes(t))}
@@ -111,30 +115,40 @@ function summary(d){if(d.noji){const t=d.nj||{};return [d.p?"🌿 저렴한 노�
 function alertsOf(d){const now=new Date();const md=`${String(now.getMonth()+1).padStart(2,"0")}-${String(now.getDate()).padStart(2,"0")}`;const ymd=now.toISOString().slice(0,10);
   return (d.alert||[]).filter(a=>a.from&&a.to?(a.from<=a.to?md>=a.from&&md<=a.to:md>=a.from||md<=a.to):a.until?ymd<=a.until:true).map(a=>a.t)}
 const shortWon=p=>p<10000?`${p.toLocaleString("ko-KR")}원`:p%10000===0?`${p/10000}만`:`${(p/10000).toFixed(1).replace(/\.0$/,"")}만`;
-function prosOf(d){const o=[];const t=d.nj||{};const solo=!!d.solo;
-  if(d.noji){if(t.tarp&&t.tarp.st==="ok")o.push("타프 OK");if(t.cook&&t.cook.st==="ok")o.push("버너 취사")}
-  else if(d.fire==="ok")o.push("불멍");
-  if(d.noji?(t.dog&&t.dog.st==="ok"):solo?dogOk(d):d.dog2==="ok")o.push(solo||d.noji?"반려견 OK":"2마리 OK");
-  const m=mins(d);if(m&&m<=40)o.push(`${m}분 거리`);
-  if(d.noji&&!d.p)o.push("무료");else if(d.p&&d.p<=35000&&!d.near)o.push(d.noji?shortWon(d.p):`평일 ${shortWon(d.p)}`);
+const farDog=d=>mins(d)>40;
+function dogState(d){const t=d.nj||{};if(d.noji)return t.dog&&t.dog.st||"check";if(dogOk(d))return "ok";return d.dog2==="no"?"no":"check"}
+function prosOf(d){const o=[];const t=d.nj||{};const m=mins(d);const a=sizeArea(d);
+  if(m&&m<=40)o.push(`${m}분 거리`);
+  if(d.noji&&!d.p)o.push("무료");else if(d.p&&d.p<=40000&&!d.near)o.push(d.noji?shortWon(d.p):`평일 ${shortWon(d.p)}`);
+  if(a>=64)o.push("넓은 사이트");
   const lv=(d.brv&&d.brv.lv)||(d.rv&&d.rv.lv);if(lv==="ok")o.push("후기 깨끗");
+  if(d.noji){if(t.tarp&&t.tarp.st==="ok")o.push("타프 OK");if(t.cook&&t.cook.st==="ok")o.push("버너 취사")}
+  else if(d.fire==="ok")o.push("장작 OK");
+  if(farDog(d)&&dogState(d)==="ok")o.push("🐶 OK");
   return o.slice(0,4)}
-function conOf(d,skipAlert){const a=skipAlert?[]:alertsOf(d);if(a.length)return {t:a[0],hard:true};const t=d.nj||{};const solo=!!d.solo;
+function conOf(d,skipAlert){const a=skipAlert?[]:alertsOf(d);if(a.length)return {t:a[0],hard:true};const t=d.nj||{};
   if(d.noji){if(t.cook&&t.cook.st==="no")return {t:"타프·취사 안 됨 (돗자리 피크닉용)"};if(t.cook&&t.cook.st==="check")return {t:"타프·취사 확인 필요"}}
-  else{if(!solo&&d.dog2==="no")return {t:"반려견 2마리 안 됨",hard:true};if(!solo&&d.dog2!=="ok"&&!d.near)return {t:"2마리 가능한지 전화 확인"};if(d.fire==="no")return {t:"장작 불멍 안 됨"}}
+  if(farDog(d)&&dogState(d)==="no")return {t:"반려견 동반 안 됨"};
   const b=d.brv&&["warn","bad"].includes(d.brv.lv)?d.brv:d.rv&&["warn","bad"].includes(d.rv.lv)?d.rv:null;
   if(b){const p=String(b.s).split(/,\s*/);return {t:p[p.length-1]}}
+  const ar=sizeArea(d);if(ar&&ar<36)return {t:"사이트가 좁은 편"};
+  if(!d.noji&&d.fire==="no")return {t:"장작 안 됨"};
+  if(farDog(d)&&dogState(d)==="check")return {t:"반려견 가능한지 확인 필요"};
   const m=mins(d);if(m>100)return {t:`멀어요 (약 ${Math.round(m/10)*10}분)`};return null}
 function verdict(d,inDetail){const p=prosOf(d),c=conOf(d,inDetail);return `<span class="vd">${p.length?`<span class="vp">👍 ${esc(p.join(" · "))}</span>`:""}${c?`<span class="vc${c.hard?" hard":""}">${c.hard?"⛔":"⚠️"} ${esc(c.t)}</span>`:""}</span>`}
 function rvLine(d){if(!d.rv)return notes[d.id]?`<span class="rv mild">📝 내 메모 있음</span>`:"";const[i,l]=RVL[d.rv.lv];return `<span class="rv ${d.rv.lv}">${i} ${esc(d.rv.s)}</span>`}
+function kindTags(d){const t=[];if(stayOk(d))t.push(`<i class="kt stay">🏕️ 1박</i>`);if(dayOk(d))t.push(`<i class="kt day">☀️ 당일</i>`);
+  if(farDog(d)){const s=dogState(d);t.push(`<i class="kt dog ${s}">🐶 ${s==="ok"?"반려견 OK":s==="no"?"반려견 불가":"반려견 ?"}</i>`)}
+  if(!d.noji&&d.fire)t.push(`<i class="kt fire ${d.fire==="ok"?"ok":d.fire==="no"?"no":"check"}">🔥 ${d.fire==="ok"?"장작 OK":d.fire==="no"?"장작 불가":"장작 ?"}</i>`);
+  return t.join("")}
 function card(d){
-  const badge=d.noji&&!(isPick(d)&&view==="solo")?`<span class="badge noji">🌿 노지</span>`:isPick(d)&&view==="solo"?`<span class="badge pickb">💚 지쏘 픽</span>`:d.near?`<span class="badge check">고캠핑 추천</span>`:(d.solo||view==="solo")?"":`<span class="badge${d.fit==="check"?" check":""}">${d.fit==="ok"?"바로 예약 OK":"📞 전화 확인"}</span>`;
+  const badge=d.noji?`<span class="badge noji">🌿 노지</span>`:isPick(d)?`<span class="badge pickb">💚 지쏘 픽</span>`:"";
   const flag=d.rv&&["bad","warn"].includes(d.rv.lv)?`<span class="flag ${d.rv.lv==="warn"?"warn":""}">${RVL[d.rv.lv][0]} ${RVL[d.rv.lv][1]}</span>`:"";
   return `<article class="card"><div style="position:relative"><button class="ph" data-open="${d.id}" aria-label="${esc(d.n)} 자세히">${thumb(d,"f")}${badge}${flag}</button>
   ${d.user?'<span class="mine">내가 추가</span>':""}<button class="heart" data-heart="${d.id}" aria-pressed="${saved.has(d.id)}" aria-label="${esc(d.n)} 찜">${heartSvg}</button>${d.user?"":`<button class="cmpbtn" type="button" data-cmp="${d.id}" aria-pressed="${cmp.has(d.id)}">${cmp.has(d.id)?"✓ 비교 담음":"＋ 비교"}</button>`}</div>
   <button class="ct" data-open="${d.id}"><span class="row1"><b>${esc(d.n)}</b>${starTag(d)}</span>
-  <span class="l2">${(R[d.r]||["지역 미입력"])[0]} · ${dist(d)}</span>${verdict(d)}
-  <span class="price"><b>${priceLbl(d)}</b> <small>${perLbl(d)}${d.fee&&view!=="solo"?` · 반려견 ${esc(d.fee)}`:""}</small></span></button></article>`;
+  <span class="l2">${(R[d.r]||["지역 미입력"])[0]} · ${dist(d)}</span><span class="kinds">${kindTags(d)}</span>${verdict(d)}
+  <span class="price"><b>${priceLbl(d)}</b> <small>${perLbl(d)}${d.sz?` · 📐 ${esc(d.sz)}`:""}</small></span></button></article>`;
 }
 function mini(d){return `<button class="mini" data-open="${d.id}"><span class="ph">${thumb(d,"m")}</span><b>${esc(d.n)}</b><small>${starTag(d,true)} · ${dist(d)}${d.near&&d.g.pet?` · 🐶 ${esc(d.g.pet)}`:""}${d.rv?` · ${RVL[d.rv.lv][0]}`:""}</small><span class="pr">${priceLbl(d)}<small style="font-weight:400">${perLbl(d)}</small></span></button>`}
 function emptyBox(t,s){return `<div class="empty"><b>${t}</b><span>${s}</span>${need.size||region!=="all"||q?'<button class="link" data-reset>조건 초기화</button>':""}</div>`}
@@ -145,7 +159,7 @@ function renderCats(){
   const n=need.size;const fc=document.getElementById("fcount");fc.hidden=!n;fc.textContent=n;
 }
 const chip=([k,l])=>`<button class="qc" data-need="${k}" aria-pressed="${need.has(k)}">${NEED_ICO[k]?ic(NEED_ICO[k],"sm")+noEmoji(l):l}${need.has(k)?'<span class="qx" aria-hidden="true">✕</span>':""}</button>`;
-function quickRow(){return `<div class="quick bleed" role="group" aria-label="필터">${NEEDS.filter(n=>(view==="solo"||n[0]!=="dogday")&&view!=="solo"||["noji","fire","h1","clean","heat","day","dogday"].includes(n[0])).map(chip).join("")}${need.size>1?'<button class="qreset" data-reset>초기화</button>':""}</div>`}
+function quickRow(){return `<div class="quick bleed" role="group" aria-label="필터">${NEEDS.filter(n=>!["w11","fence","heat"].includes(n[0])).map(chip).join("")}${need.size>1?'<button class="qreset" data-reset>초기화</button>':""}</div>`}
 /* 정렬: 목록 제목 오른쪽 (필터와 따로) */
 const SORTS=[["dist","가까운 순"],["price","저렴한 순"],["score","평점 높은 순"]];
 function sortCtl(){return `<div class="sortwrap"><button class="sortbtn" type="button" data-sortmenu aria-haspopup="true" aria-expanded="false">${SORTS.find(x=>x[0]===sort)[1]}<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button><div class="sortmenu" role="menu" hidden>${SORTS.map(([k,l])=>`<button type="button" role="menuitemradio" aria-checked="${sort===k}" data-sortset="${k}">${l}${sort===k?'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><path d="m5 12 5 5 9-10"/></svg>':""}</button>`).join("")}</div></div>`}
@@ -161,12 +175,11 @@ function render(){
     if(!q&&!need.size&&region==="all"){
       h+=`<div class="bnwrap"><div class="banners" id="bn">${PICKS.filter(p=>byId(p.id)).map(p=>{const d=byId(p.id);return `<button class="bn" data-open="${d.id}">${thumb(d,"b")}<span class="k">${p.k}</span><b>${p.t}</b><small>${p.s}</small></button>`}).join("")}</div><span class="bnpage" id="bnpage">1 / ${PICKS.length}</span></div>`;
     }
-    const ok=r.filter(d=>d.fit==="ok"&&!(d.rv&&d.rv.lv==="bad"));
-    if(ok.length)h+=`<section class="sec"><div class="sh"><h2>바로 예약해도 되는 곳</h2><span>두 마리 OK · 후기 주의 제외 · ${ok.length}곳</span></div><div class="rail bleed">${ok.map(mini).join("")}</div></section>`;
-    const nr=NEAR.filter(d=>(region==="all"||d.r===region)&&(!q||(d.n+d.a).toLowerCase().includes(q.toLowerCase())));
-    if(nr.length&&!need.size)h+=`<section class="sec"><div class="sh"><h2>근처 고캠핑 추천</h2><span>반려동물·개별 화로대 · ${nr.length}곳</span></div><div class="rail bleed">${nr.map(mini).join("")}</div><p class="hint" style="margin:8px 0 0">고캠핑 공공데이터로 자동으로 고른 곳이라 아직 확인하지 않았어요. 무게·마리 수는 꼭 물어보세요.</p></section>`;
-    h+=`<section class="sec"><div class="sh"><h2>${region==="all"?"전체 후보":R[region][0]} <small>${r.length}곳</small></h2>${r.length>1?sortCtl():""}</div>${r.length?`<div class="feed">${r.map(card).join("")}</div>`:emptyBox("조건에 맞는 곳이 없어요","조건을 하나 풀어보세요")}</section>`;
-    h+=`<section class="sec">${addBtn}</section><p class="note">캠핏·고캠핑 운영정책과 캠핏 캠핑로그(곳마다 최근 10~80개)를 2026년 11월 9일에 확인했어요. 네이버 카페 후기는 로그인이 필요해서 직접 읽지 못했고, 각 캠핑장 상세에 검색 링크를 달아뒀어요. 가격은 평일 1박 쿠폰가, 거리는 범계 출발 대략치예요.</p>${creditNote()}`;
+    if(!need.size&&!q){const nearTop=r.filter(d=>mins(d)&&mins(d)<=40&&!(d.rv&&d.rv.lv==="bad")).sort((a,b)=>expected(b)-expected(a)).slice(0,10);
+      if(nearTop.length)h+=`<section class="sec"><div class="sh"><h2>📍 40분 안, 평점 높은 곳</h2><span>반려견 여부 상관없이 · ${nearTop.length}곳</span></div><div class="rail bleed">${nearTop.map(mini).join("")}</div></section>`;
+      const pk=r.filter(isPick);if(pk.length)h+=`<section class="sec"><div class="sh"><h2>💚 지쏘 픽</h2><span>상세에서 💚로 넣고 빼요</span></div><div class="rail bleed">${pk.map(mini).join("")}</div></section>`}
+    h+=`<section class="sec"><div class="sh"><h2>${region==="all"?"모든 캠핑장":R[region][0]} <small>${r.length}곳</small></h2>${r.length>1?sortCtl():""}</div>${r.length?`<div class="feed">${r.map(card).join("")}</div>`:emptyBox("조건에 맞는 곳이 없어요","조건을 하나 풀어보세요")}</section>`;
+    h+=`<section class="sec">${addBtn}</section><p class="note">거리는 호계효성아파트에서 평일 차로 걸리는 대략 시간이에요. 가격은 평일 1박 기준(예약 화면·공식 안내·후기에서 확인한 날짜를 상세에 적어뒀어요). 조건 칸을 눌러 직접 확인한 내용으로 고칠 수 있어요.</p>${creditNote()}`;
   }else if(view==="solo"){
     const pk=r.filter(isPick);
     h+=quickRow()+(pk.length?`<section class="sec" style="margin-top:8px"><div class="sh"><h2>💚 지쏘 픽</h2><span>상세에서 💚로 넣고 빼요</span></div><div class="rail bleed">${pk.map(mini).join("")}</div></section>`:"")+`<section class="sec" style="margin-top:8px"><div class="sh"><h2>둘이서 가볍게 <small>${r.length}곳</small></h2>${r.length>1?sortCtl():""}</div><p class="hint" style="margin:-6px 0 12px">둘이서 가볍게 갈 수 있는 모든 곳 · 반려견과 갈 곳은 🐶 필터, 당일만은 ☀️ 필터</p>${r.length?`<div class="feed">${r.map(card).join("")}</div>`:emptyBox("조건에 맞는 곳이 없어요","조건을 하나 풀어보세요")}</section><section class="sec">${addBtn}</section>`;
@@ -228,14 +241,16 @@ function gcBox(g,d){
    ${row("🔗","홈페이지·예약",[g.home&&`<a href="${esc(g.home)}" target="_blank" rel="noopener">홈페이지</a>`,g.book&&g.book!==g.home&&`<a href="${esc(g.book)}" target="_blank" rel="noopener">예약 페이지</a>`].filter(Boolean).join(" · "))}
   </div><small class="hint">출처: 고캠핑(한국관광공사) · ${esc(GC.updated||"")} 기준${d.near?" · 자동 추천이라 직접 확인 전이에요":""}</small></details>`;
 }
-const ASKK=[["dog2",/마리|반려|강아지|애견|kg/],["fire",/장작|불멍|화로|숯/],["auto",/주차|차 옆|오토/],["heat",/난로|난방/],["w",/전기|\d+\s*W/i],["fence",/펜스|울타리/],["day",/당일|캠프닉|데이/]];
+const ASKK=[["mt",/매너타임|정숙/],["sz",/사이트 크기|사이즈/],["dog2",/마리|반려|강아지|애견|kg/],["fire",/장작|불멍|화로|숯/],["auto",/주차|차 옆|오토/],["heat",/난로|난방/],["w",/전기|\d+\s*W/i],["fence",/펜스|울타리/],["day",/당일|캠프닉|데이/]];
 const askDone=(d,x)=>!!d.mine&&ASKK.some(([k,re])=>d.mine[k]&&re.test(x));
 function detail(id){
   const d=all().find(x=>x.id===id);if(!d)return;
   let c="";
   if(d.noji){const t=d.nj||{};const cc=(i,l,o,k)=>cond(i,l,(o&&o.st)||"check",(o&&o.t)||"정보 없음 · 다녀와서 눌러 기록",k,d);c+=cc("🏕️","타프·그늘막",t.tarp,"tarp")+cc("🍳","버너 취사",t.cook,"cook")+cc("🚻","화장실",t.toilet?{st:t.toiletSt||(/확인 필요|재래식/.test(t.toilet)?"check":"ok"),t:t.toilet}:t.toiletSt?{st:t.toiletSt,t:""}:null,"toilet")+cc("🐶","반려견",t.dog,"dog")+cc("🚗","주차",t.park?(t.park.st?t.park:{st:"ok",t:t.park}):t.parkSt?{st:t.parkSt}:null,"park")}
   else{
-  c+=cond("🐶","반려견 2마리",d.dog2||"check",d.dogT||"정보 없음","dog2",d);
+  c+=cond("📐","사이트 크기",d.szSt||(d.sz?"ok":"check"),d.sz||"정보 없음 · 예약 화면이나 후기에서 확인","sz",d);
+  c+=cond("🌙","매너타임",d.mtSt||(d.mt?"ok":"check"),d.mt||"정보 없음","mt",d);
+  c+=cond("🐶",farDog(d)?"반려견 2마리":"반려견 (가까워서 참고만)",d.dog2||"check",d.dogT||"정보 없음","dog2",d);
   c+=cond("🔥","장작 불멍",d.fire==="ok"?"ok":d.fire==="no"?"no":"check",d.fireT||(d.fire==="ok"?"화로대 사용 가능":d.fire==="no"?"금지":"정책에 없어서 확인 필요"),"fire",d);
   c+=cond("⚡","전기",d.wst||(d.w?"ok":"check"),d.w||(d.wst==="no"?"전기 없음":"정책에 W 표기 없음 · 전기장판은 대부분 OK"),"w",d);
   c+=cond("🚗","오토캠핑",d.auto===true?"ok":d.auto==="check"?"check":"no",d.autoT||(d.auto?"차를 사이트 옆에":"주차장에서 걸어서 이동"),"auto",d);
@@ -252,7 +267,7 @@ function detail(id){
   openSheet(d.n,`${gallery(d)}
    <div class="dt"><div class="dtitle"><h3>${esc(d.n)}</h3><button type="button" class="pickbtn" data-pick-toggle="${d.id}" aria-pressed="${isPick(d)}" aria-label="지쏘 픽">${isPick(d)?"💚 지쏘 픽":"🤍 픽하기"}</button></div>
     ${alertsOf(d).map(t=>`<p class="alertbox">⛔ 지금 주의: ${esc(t)}</p>`).join("")}
-    <p class="dmeta">${(R[d.r]||["지역 미입력"])[0]} · 범계에서 ${dist(d)}${d.lg?` · 캠핑로그 ${d.lg.toLocaleString()}`:""}</p>
+    <p class="dmeta">${(R[d.r]||["지역 미입력"])[0]} · 집에서 차로 ${dist(d)}${d.lg?` · 캠핑로그 ${d.lg.toLocaleString()}`:""}</p>
     ${d.a?`<p class="daddr"><span>${esc(d.a)}</span><button class="copy" data-copy="${esc(d.a)}">복사</button></p>`:""}</div>
    <div class="dverdict">${verdict(d,true)}<button type="button" class="cmpbtn in" data-cmp="${d.id}" aria-pressed="${cmp.has(d.id)}">${cmp.has(d.id)?"✓ 비교 담음":"＋ 비교에 담기"}</button></div>
    ${scoreBox(d)}
@@ -338,7 +353,7 @@ scrim.addEventListener("click",closeSheet);
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&sheet.classList.contains("on"))closeSheet()});
 document.addEventListener("change",e=>{if(e.target.dataset.call!==undefined){const i=+e.target.dataset.call;e.target.checked?checked.add(i):checked.delete(i);persist("calls");render()}});
 document.getElementById("q").addEventListener("input",e=>{q=e.target.value.trim();if(view==="check")location.hash="home";else render()});
-function route(){const h=location.hash.slice(1);view=["home","solo","saved","check"].includes(h)?h:"home";sort=view==="solo"?"price":"dist";if(sheet.classList.contains("on"))closeSheet();animate=true;render();window.scrollTo({top:0})}
+function route(){const h=location.hash.slice(1);view=["home","saved","check"].includes(h)?h:"home";if(h==="solo"){need.clear();need.add("day")}sort="score";if(sheet.classList.contains("on"))closeSheet();animate=true;render();window.scrollTo({top:0})}
 
 /* ---------- 공유 기록 (Supabase camp_note 표의 'shared' 줄 하나) ---------- */
 const shared={sb:null,table:"camp_note",user:null,mode:"off",timer:null,lastSent:"",ch:null,
@@ -442,7 +457,7 @@ document.addEventListener("click",e=>{
 
 /* ---------- 시작: 데이터 받기 ---------- */
 (async()=>{
-  const V="20261111l";
+  const V="20261210a";
   try{
     const [c,__,_,p]=await Promise.all([fetch("camps.json?v="+V).then(r=>r.json()),fetch("naverphotos.json?v="+V).then(r=>r.ok?r.json():{}).catch(()=>({})).then(x=>{NPHOTO=(x&&x.items)||{}}),fetch("coords.json?v="+V).then(r=>r.ok?r.json():{}).catch(()=>({})).then(x=>{COORD=x||{}}),fetch("gocamping.json",{cache:"no-cache"}).then(r=>r.ok?r.json():{camps:{}}).catch(()=>({camps:{}}))]);
     R=Object.fromEntries(c.regions.map(x=>[x.k,[x.name,x.icon]]));D=c.camps;PICKS=c.picks;DROP=c.drop;CALLS=c.calls;DEFAULT_PICKS=c.defaultPicks||[];GC={camps:{},nearby:[],...p};NEAR=(GC.nearby||[]).map(nearCamp);
@@ -459,42 +474,38 @@ document.addEventListener("click",e=>{if(!e.target.closest(".sortwrap"))closeSor
 document.addEventListener("keydown",e=>{if(e.key==="Escape")closeSortMenus()});
 
 /* ---------- 예상 평점: 지쏘 조건 기준 (가중치는 여기서 바꿔요) ---------- */
-const WEIGHTS={dog:25,fire:25,dist:15,price:15,review:12,power:5,auto:3,cook:20,toilet:15};
+const WEIGHTS={dist:30,price:30,size:20,review:20};
 /* 후기 점수: 캠핏 분석(rv)과 네이버 블로그 후기(brv)를 반씩, 하나만 있으면 그것만, 둘 다 없으면 중간 */
 const RVS={ok:1,mild:.7,warn:.35,bad:0};
 function revScore(d){const a=[d.rv&&RVS[d.rv.lv],d.brv&&RVS[d.brv.lv]].filter(x=>x!==undefined&&x!==null&&x!==false);return a.length?a.reduce((x,y)=>x+y,0)/a.length:.5}
-const WLABEL={dog:["🐶","반려견 2마리"],fire:["🔥","장작 불멍"],dist:["📍","거리"],price:["💸","가격"],review:["👍","후기"],power:["⚡","전력"],auto:["🚗","오토캠핑"],cook:["🍳","버너 취사"],toilet:["🚻","화장실"]};
+const WLABEL={size:["📐","사이트 크기"],dog:["🐶","반려견 2마리"],fire:["🔥","장작 불멍"],dist:["📍","거리"],price:["💸","가격"],review:["👍","후기"],power:["⚡","전력"],auto:["🚗","오토캠핑"],cook:["🍳","버너 취사"],toilet:["🚻","화장실"]};
 function mins(d){return d.min||(d.km?Math.round(d.km*1.2+10):0)}
-function parts(d,solo){
-  const st=v=>v==="ok"?1:v==="no"?0:.5;const m=mins(d);const p=d.p;
-  const o={
-    dog:st(d.dog2||"check"),
-    fire:st(d.fire==="ok"?"ok":d.fire==="no"?"no":"check"),
-    dist:!m?.5:m<=30?1:m<=60?.85:m<=90?.65:m<=120?.45:.25,
-    price:!p?.5:p<=20000?1:p<=30000?.9:p<=40000?.75:p<=50000?.55:p<=60000?.4:.25,
+function sizeArea(d){const src=[d.sz||"",...(d.sites||[]).map(x=>x.note||"")].join(" ");let best=0;
+  for(const m of src.matchAll(/(\d+(?:\.\d+)?)\s*[x×*]\s*(\d+(?:\.\d+)?)/g)){const a=+m[1]*+m[2];if(a>=6&&a<=400&&a>best)best=a}return best}
+function parts(d){
+  const m=mins(d);const p=d.p;const a=sizeArea(d);
+  return {
+    dist:!m?.5:m<=20?1:m<=40?.9:m<=60?.75:m<=90?.55:m<=120?.35:.2,
+    price:d.noji?(!p?1:p<=10000?.95:.85):!p?.5:p<=20000?1:p<=30000?.9:p<=40000?.75:p<=50000?.6:p<=60000?.45:p<=80000?.3:.15,
+    size:d.noji?.9:!a?.5:a>=80?1:a>=64?.85:a>=48?.7:a>=36?.55:.4,
     review:revScore(d),
-    power:d.w11?1:d.w?.6:.4,
-    auto:d.auto===true?1:d.auto==="check"?.5:0,
   };
-  if(solo)delete o.dog;
-  if(d.noji){const t=d.nj||{};return {cook:st(t.cook&&t.cook.st),dist:o.dist,price:!p?1:p<=5000?.95:.8,review:o.review,toilet:t.toilet&&!/확인 필요|재래식/.test(t.toilet)?1:.4}}
-  return o;
 }
-function expected(d){const solo=!!d.solo||view==="solo";const o=parts(d,solo);let t=0,w=0;for(const k in o){t+=WEIGHTS[k]*o[k];w+=WEIGHTS[k]}return Math.round(t/w*50)/10}
+function expected(d){const o=parts(d);let t=0,w=0;for(const k in o){t+=WEIGHTS[k]*o[k];w+=WEIGHTS[k]}return Math.round(t/w*50)/10}
 const mine=d=>ratings[d.id]&&ratings[d.id].star?ratings[d.id]:null;
 const starOf=d=>mine(d)?mine(d).star:expected(d);
 function starTag(d,short){const r=mine(d);return r?`<span class="star mine" title="내 평점">★ ${r.star.toFixed(1)}${short?"":" 내 평점"}</span>`:`<span class="star" title="지쏘 조건으로 계산한 예상 평점">★ ${expected(d).toFixed(1)}${short?"":" 예상"}</span>`}
 function scoreBox(d){
-  const solo=!!d.solo||view==="solo";const o=parts(d,solo);const e=expected(d);const r=mine(d);
+  const o=parts(d);const e=expected(d);const r=mine(d);
   const bars=Object.keys(o).map(k=>`<div class="sbar"><span>${WLABEL[k][0]} ${WLABEL[k][1]}</span><i><b style="width:${Math.round(o[k]*100)}%"></b></i><em>${Math.round(o[k]*WEIGHTS[k])}/${WEIGHTS[k]}</em></div>`).join("");
   const my=r?`<div class="myrate"><div class="row"><b>내 평점 <span class="stars" aria-label="${r.star}점">${starsHtml(r.star)}</span> ${r.star.toFixed(1)}</b><button class="sbtn ghost" data-rate="${d.id}">수정</button></div>
      <small>${esc(r.date||"")} 다녀옴${r.again?" · 또 갈래요 💚":""}</small>
      ${RITEMS.filter(([k])=>r.items&&r.items[k]).length?`<div class="ritems">${RITEMS.filter(([k])=>r.items&&r.items[k]).map(([k,l])=>`<span>${l} ${"★".repeat(r.items[k])}</span>`).join("")}</div>`:""}
      ${r.text?`<p>"${esc(r.text)}"</p>`:""}</div>`:`<button class="ratebtn" data-rate="${d.id}">⛺ 다녀왔어요 · 평점 남기기</button>`;
-  return `<section class="scorebox"><details><summary><span class="big">★ ${e.toFixed(1)}</span><span><b>예상 평점</b><small>지쏘 조건 기준 · 반려견·불멍을 가장 중요하게</small></span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><div class="sbars">${bars}<small class="hint">${solo?"캠프닉이라 반려견 항목은 빼고 계산했어요. ":""}모르는 정보는 중간 점수로 넣었어요.</small></div></details>${my}</section>`;
+  return `<section class="scorebox"><details><summary><span class="big">★ ${e.toFixed(1)}</span><span><b>예상 평점</b><small>거리·가격 중심 · 사이트 크기·후기 반영</small></span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><div class="sbars">${bars}<small class="hint">${"반려견·장작·전기는 점수에 넣지 않고 표시만 해요. "}모르는 정보는 중간 점수로 넣었어요.</small></div></details>${my}</section>`;
 }
 /* ---------- 실제 평점: 다녀와서 남기기 ---------- */
-const RITEMS=[["dog","🐶 반려견 편함"],["fire","🔥 불멍"],["clean","🚿 청결"],["quiet","🤫 조용함"]];
+const RITEMS=[["site","📐 사이트"],["clean","🚿 청결"],["quiet","🤫 조용함"],["fire","🔥 불멍"],["dog","🐶 반려견 편함"]];
 function starsHtml(v){let h="";for(let i=1;i<=5;i++)h+=`<i class="${v>=i?"on":v>=i-.5?"half":""}">★</i>`;return h}
 function starPicker(name,v,half){return `<div class="spick" data-name="${name}" data-half="${half?1:0}" data-v="${v||0}" role="radiogroup" aria-label="${name==="star"?"전체 별점":"항목 별점"}">${[1,2,3,4,5].map(i=>`<button type="button" data-star="${i}" aria-label="${i}점">${"★"}</button>`).join("")}<output>${v?(+v).toFixed(half?1:0):"-"}</output></div>`}
 function paintPicker(el){const v=+el.dataset.v;el.querySelectorAll("[data-star]").forEach(b=>{const i=+b.dataset.star;b.className=v>=i?"on":v>=i-.5?"half":""});el.querySelector("output").textContent=v?(el.dataset.half==="1"?v.toFixed(1):v):"-"}
@@ -541,7 +552,7 @@ function blogBox(d){const b=d.brv;if(!b)return "";
   return `<div class="rvbox ${b.lv}"><b>📝 블로그 후기: ${RVL[b.lv][1]}</b><span>${esc(b.s)}</span>${(b.pts||[]).length?`<ul>${b.pts.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`:""}<small>네이버 블로그 ${b.n||(b.src||[]).length}개 분석 · ${esc(b.at||"")} · ${(b.src||[]).map((u,i)=>`<a href="${esc(u)}" target="_blank" rel="noopener">${i+1}</a>`).join(" · ")}</small></div>`}
 
 /* ---------- 지도 (오픈스트리트맵 + Leaflet) ---------- */
-let mapMode=false,COORD={},LMAP=null;const HOME=[37.3899,126.9507];
+let mapMode=false,COORD={},LMAP=null;const HOME=[37.3853306,126.9479369];
 function coordOf(d){if(COORD[d.id])return COORD[d.id];const g=gco(d);return g&&g.lat&&g.lng?[g.lat,g.lng]:null}
 function paintMapToggle(){let b=document.getElementById("mapToggle");
   if(!b){b=document.createElement("button");b.id="mapToggle";b.type="button";b.className="maptoggle";b.addEventListener("click",()=>{mapMode=!mapMode;try{localStorage.setItem("camp_note_map",mapMode?"1":"")}catch(e){}render();window.scrollTo({top:0})});document.body.appendChild(b)}
@@ -564,7 +575,7 @@ async function drawKakao(el,list){
   map.addControl(new kakao.maps.ZoomControl(),kakao.maps.ControlPosition.RIGHT);
   const bounds=new kakao.maps.LatLngBounds(),near=new kakao.maps.LatLngBounds();const P=(c)=>new kakao.maps.LatLng(c[0],c[1]);bounds.extend(P(HOME));near.extend(P(HOME));let nNear=0;
   const km=c=>Math.hypot((c[0]-HOME[0])*111,(c[1]-HOME[1])*88.6);
-  new kakao.maps.CustomOverlay({map,position:P(HOME),content:'<div class="kpin home" title="범계 (집)">🏠</div>',yAnchor:.5});
+  new kakao.maps.CustomOverlay({map,position:P(HOME),content:'<div class="kpin home" title="집 (호계효성아파트)">🏠</div>',yAnchor:.5});
   let pop=null;const items=mapItems(list);let miss=0;
   for(const d of items){const c=coordOf(d);if(!c){miss++;continue}bounds.extend(P(c));if(km(c)<=80){near.extend(P(c));nNear++}
     const el2=document.createElement("div");el2.innerHTML=pinHtml(d);el2.title=d.n;
@@ -581,7 +592,7 @@ async function drawMap(list){
   const el=document.getElementById("map");if(!el)return;if(LMAP){LMAP.remove();LMAP=null}
   LMAP=L.map(el,{zoomControl:true,attributionControl:true}).setView(HOME,9);
   L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:18,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'}).addTo(LMAP);
-  L.marker(HOME,{icon:L.divIcon({className:"pin home",html:"🏠",iconSize:[30,30],iconAnchor:[15,15]}),title:"범계 (집)"}).addTo(LMAP);
+  L.marker(HOME,{icon:L.divIcon({className:"pin home",html:"🏠",iconSize:[30,30],iconAnchor:[15,15]}),title:"집 (호계효성아파트)"}).addTo(LMAP);
   const items=list.concat(view==="home"?NEAR.filter(d=>(region==="all"||d.r===region)&&!need.size):[]);
   const pts=[HOME];let miss=0;
   for(const d of items){const c=coordOf(d);if(!c){miss++;continue}pts.push(c);const v=starOf(d);const m=mine(d);
