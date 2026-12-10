@@ -144,6 +144,7 @@ function kindTags(d){const t=[];if(stayOk(d))t.push(`<i class="kt stay">🏕️ 
   if(!d.noji&&d.fire)t.push(`<i class="kt fire ${d.fire==="ok"?"ok":d.fire==="no"?"no":"check"}">🔥 ${d.fire==="ok"?"장작 OK":d.fire==="no"?"장작 불가":"장작 ?"}</i>`);
   return t.join("")}
 function metaLine(d){const a=[dist(d)];const sz=(d.sz||"").match(/\d+(?:\.\d+)?\s*[x×]\s*\d+(?:\.\d+)?\s*m?/);if(sz)a.push(sz[0].replace(/\s/g,"").replace(/m?$/,"m"));
+  const noTent=d.tent===false||(d.noji&&d.nj&&d.nj.tarp&&d.nj.tarp.st==="no");if(noTent)a.push("텐트 불가");
   if(d.noji)a.push("노지");else if(d.fire==="ok")a.push("장작");if(!stayOk(d)&&dayOk(d))a.push("당일만");else if(dayOk(d)&&!d.noji)a.push("당일");return a.join(" · ")}
 function rowFlag(d){const al=alertsOf(d);if(al.length)return `<small class="rf no">${esc(al[0])}</small>`;
   if(farDog(d)){const s=dogState(d);return `<small class="rf ${s}">${s==="ok"?"반려견 동반 가능":s==="no"?"반려견 동반 안 됨":"반려견 동반 확인 필요"}</small>`}return ""}
@@ -455,7 +456,7 @@ document.addEventListener("click",e=>{
 
 /* ---------- 시작: 데이터 받기 ---------- */
 (async()=>{
-  const V="20261210i";
+  const V="20261210j";
   try{
     const [c,__,_,p]=await Promise.all([fetch("camps.json?v="+V).then(r=>r.json()),fetch("naverphotos.json?v="+V).then(r=>r.ok?r.json():{}).catch(()=>({})).then(x=>{NPHOTO=(x&&x.items)||{}}),fetch("coords.json?v="+V).then(r=>r.ok?r.json():{}).catch(()=>({})).then(x=>{COORD=x||{}}),fetch("gocamping.json",{cache:"no-cache"}).then(r=>r.ok?r.json():{camps:{}}).catch(()=>({camps:{}}))]);
     R=Object.fromEntries(c.regions.map(x=>[x.k,[x.name,x.icon]]));D=c.camps;PICKS=c.picks;DROP=c.drop;CALLS=c.calls;DEFAULT_PICKS=c.defaultPicks||[];GC={camps:{},nearby:[],...p};NEAR=(GC.nearby||[]).map(nearCamp);
