@@ -540,3 +540,9 @@ ul.plain{margin:0;padding-left:18px;display:grid;gap:6px;font-size:15px;color:va
 .dc.fold>:not(summary){margin:0 20px 20px}
 .dc .links{margin:0}
 .sheet.bare .cta{margin:0 calc(-1 * max(16px,env(safe-area-inset-left,0px)));padding:12px 20px calc(12px + env(safe-area-inset-bottom,0px));border-top:0;box-shadow:0 -4px 16px rgba(0,0,0,.05)}
+
+/* 로고: 단색 2D 마크 + 한 색 글자 */
+.logo{color:var(--brand);gap:8px}
+.logo .mark{width:28px;height:28px;flex:none}
+.logo b{font-size:20px;font-weight:700;letter-spacing:-.03em;color:var(--fg)}
+.fbtn{border:0!important;background:var(--fill)!important;border-radius:10px!important}
