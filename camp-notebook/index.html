@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>캠핑수첩</title>
+<meta name="claude:search" content="범계·호계동에서 갈 만한 캠핑장을 반려견과 1박, 근거리 캠프닉, 주말 원정, 공공 캠핑장 탭으로 나눠 비교하는 캠핑 수첩. 가격, 사이트 크기, 매너타임, 장작, 등유난로, 반려견 규정과 명당 자리를 카드로 보여주고 찜과 메모를 남길 수 있어요.">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable.min.css">
+<style>
+/* VOICE 친근한 캠핑 노트, 짧고 쉬운 말
+   IDEA 캠핑장 안내 지도와 손글씨 체크 노트
+   PICTURE 상단 숲·텐트 실루엣 밴드 + 카드
+   COLOUR 소나무 초록 주색, 모래색 보조, 모닥불 주황 포인트
+   TYPE Pretendard, LAYOUT 탭 → 필터 → 카드 목록 */
+:root{color-scheme:light dark;--bg:light-dark(#f6f4ee,#11160f);--card:light-dark(#ffffff,#1a2118);--ink:light-dark(#1b2418,#eef2ea);--mut:light-dark(#5c6a58,#a9b6a3);--line:light-dark(#e2dfd4,#2c3628);--pine:#1f4d3a;--pine2:light-dark(#e3eee6,#21372b);--ember:#f2672e;--emb2:light-dark(#fff0e8,#3a2318);--ok:light-dark(#1f7a4a,#6fd39b);--no:light-dark(#c23b2a,#ff8a78);--chk:light-dark(#9a6b00,#f0c060)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Pretendard Variable",Pretendard,-apple-system,system-ui,sans-serif;overflow-x:clip}
+button{font:inherit;color:inherit}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.hero{background:var(--pine);color:#f3f7ef;padding:28px max(5vw,16px) 0;position:relative;overflow:hidden}
+.hero h1{font-size:clamp(32px,6vw,48px);line-height:1.05;margin:0 0 6px;font-weight:800;letter-spacing:-.02em}
+.hero p{margin:0;max-width:60ch;color:#cfe0d3}
+.hero svg{display:block;width:100%;height:110px;margin-top:18px}
+.winter{margin:14px 0 0;display:inline-block;background:var(--ember);color:#fff;border-radius:10px;padding:6px 12px;font-weight:600;font-size:14px}
+</style>
+<header class="hero">
+<h1>캠핑수첩</h1>
+<p>호계동 효성아파트에서 출발 · 가격, 사이트 크기, 매너타임, 장작, 등유난로, 반려견 규정과 명당 자리까지 한눈에</p>
+<span class="winter" id="winter" hidden>겨울(11~3월): 텐트 안 등유난로 확인된 곳 위주로 보세요</span>
+<svg viewBox="0 0 1200 110" preserveAspectRatio="none" aria-hidden="true">
+<defs><g id="tr"><path d="M0 0 L-22 48 L-10 48 L-30 92 L30 92 L10 48 L22 48Z"/><rect x="-4" y="92" width="8" height="18"/></g></defs>
+<path d="M0 70 Q300 30 600 62 T1200 50 V110 H0Z" fill="#2c6650"/>
+<g fill="#163a2b"><use href="#tr" x="80" y="12"/><use href="#tr" x="150" y="24" transform="scale(1)"/><use href="#tr" x="980" y="8"/><use href="#tr" x="1060" y="22"/><use href="#tr" x="1130" y="14"/></g>
+<path d="M520 110 L600 34 L680 110Z" fill="#f2672e"/><path d="M600 34 L620 110 H580Z" fill="#c94e1d"/>
+<g fill="#ffcf6b"><circle cx="760" cy="98" r="6"/><path d="M752 98 Q760 76 768 98Z" fill="#ff8a3d"/></g>
+<path d="M0 104 H1200 V110 H0Z" fill="#11160f" opacity=".25"/>
+</svg>
+</header>
+
+<style>
+.bar{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:10px max(5vw,16px)}
+.tabs{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}
+.tabs button{flex:none;border:0;background:var(--pine2);border-radius:999px;padding:10px 16px;min-height:44px;font-weight:600;cursor:pointer}
+.tabs button[aria-selected=true]{background:var(--pine);color:#fff}
+.tabs small{opacity:.7;font-weight:500;margin-left:4px}
+.ctl{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;align-items:center}
+.chip{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:8px 12px;min-height:40px;cursor:pointer;font-size:14px}
+.chip[aria-pressed=true]{border-color:var(--ember);background:var(--emb2);color:var(--ink)}
+.ctl select{font:inherit;font-size:14px;border:1px solid var(--line);border-radius:999px;padding:8px 12px;background:var(--card);color:var(--ink);min-height:40px}
+.desc{margin:8px 0 0;color:var(--mut);font-size:14px}
+:focus-visible{outline:3px solid var(--ember);outline-offset:2px}
+</style>
+<nav class="bar" aria-label="목록 구분">
+<div class="tabs" role="tablist" id="tabs"></div>
+<div class="ctl" id="ctl">
+<select id="sort" aria-label="정렬"><option value="min">가까운 순</option><option value="p">싼 순</option></select>
+<button class="chip" data-f="fire" aria-pressed="false">장작 불멍 OK</button>
+<button class="chip" data-f="heat" aria-pressed="false">등유난로 OK</button>
+<button class="chip" data-f="cheap" aria-pressed="false">5만 원 이하</button>
+<button class="chip" data-f="open" aria-pressed="false">지금 운영 중</button>
+</div>
+<p class="desc" id="desc"></p>
+</nav>
+
+<style>
+main{padding:16px max(5vw,16px) 40px;max-width:1240px;margin:0 auto}
+.list{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr))}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:10px}
+.top{display:flex;gap:8px;align-items:flex-start}
+.top h2{font-size:19px;line-height:1.3;margin:0;flex:1}
+.heart{border:0;background:none;font-size:22px;width:44px;height:44px;margin:-8px -8px 0 0;cursor:pointer;color:var(--mut)}
+.heart[aria-pressed=true]{color:var(--ember)}
+.tags{display:flex;flex-wrap:wrap;gap:5px}
+.tag{font-size:12.5px;padding:3px 8px;border-radius:6px;background:var(--pine2);white-space:nowrap}
+.tag.w{background:var(--emb2);color:var(--ember);font-weight:600}
+.tag.x{background:light-dark(#fde8e5,#3b1d18);color:var(--no)}
+.kv{display:grid;grid-template-columns:5.5em minmax(0,1fr);gap:4px 10px;font-size:14.5px;margin:0}
+.kv dt{color:var(--mut)}.kv dd{margin:0}
+.ok{color:var(--ok);font-weight:600}.no{color:var(--no);font-weight:600}.chk{color:var(--chk);font-weight:600}
+.price{font-size:22px;font-weight:800;white-space:nowrap}
+.price small{font-size:13px;font-weight:500;color:var(--mut);margin-left:6px;white-space:normal}
+.spot{background:var(--pine2);border-radius:12px;padding:10px 12px;font-size:14.5px}
+.spot b{color:var(--pine)}:root[data-theme=dark] .spot b{color:#8fd3ad}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .spot b{color:#8fd3ad}}
+.spot ul{margin:4px 0 0;padding-left:18px}.spot li{margin:2px 0}
+.avoid{color:var(--no);font-size:13.5px;margin-top:4px}
+details{border-top:1px dashed var(--line);padding-top:8px}
+summary{cursor:pointer;font-weight:600;min-height:32px;display:flex;align-items:center}
+.links{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.links a{font-size:14px;border:1px solid var(--line);border-radius:10px;padding:8px 12px;color:var(--ink);text-decoration:none;min-height:40px;display:inline-flex;align-items:center}
+.links a:hover{border-color:var(--pine)}
+textarea{width:100%;font:inherit;font-size:16px;border:1px solid var(--line);border-radius:10px;padding:8px;background:var(--bg);color:var(--ink);min-height:64px}
+.empty{padding:40px 0;text-align:center;color:var(--mut)}
+.note{font-size:13.5px;color:var(--mut);margin:0}
+</style>
+<main>
+<div class="list" id="list"></div>
+<p class="empty" id="empty" hidden>조건에 맞는 캠핑장이 없어요. 필터를 하나 꺼 보세요.</p>
+</main>
+
+<style>
+.foot{padding:24px max(5vw,16px) 40px;border-top:1px solid var(--line);max-width:1240px;margin:0 auto;font-size:14px;color:var(--mut)}
+.foot h3{font-size:16px;color:var(--ink);margin:0 0 6px}
+.foot ul{margin:4px 0 14px;padding-left:18px}
+</style>
+<footer class="foot">
+<h3>보는 법</h3>
+<ul>
+<li><span class="ok">초록</span> 확인됨 · <span class="chk">노랑</span> 전화로 확인 · <span class="no">빨강</span> 안 됨</li>
+<li>거리는 호계동 효성아파트에서 막히지 않을 때 차로 걸리는 대략 시간이에요. 40분 이내면 '근거리'로 묶고 반려견 규정은 따지지 않아요.</li>
+<li>가격은 평일 1박 정가 기준이에요. 5만 원이 넘으면 '비싼 편'으로 표시만 하고 빼지 않아요.</li>
+<li>등유난로는 11~3월에만 필수로 봐요. 그 외 달에는 참고만 하세요.</li>
+<li>때찌 기준으로 걱정되는 곳은 빼지 않고 '때찌 주의'로 표시했어요.</li>
+</ul>
+<h3>명당은 어떻게 골랐나요</h3>
+<ul>
+<li>캠핏에 올라온 존 배치·사이트 크기·반려 가능 존과 지난 후기 조사를 기준으로 골랐어요. 네이버 블로그는 이번에 열 수 없어서 반영하지 못했어요.</li>
+<li>기준: 때찌가 다른 개를 덜 보는 끝자리 → 화장실·개수대 거리 → 조용함 → 넓이·차 옆 주차</li>
+</ul>
+<p class="note">조사일 2026-12-10 · 출처: 캠핏 캠핑장 정보, 각 시·도시공사 안내, 한국관광공사 고캠핑. 예약 전 운영 정책을 꼭 다시 확인하세요.</p>
+</footer>
+<script>
+/* 캠핑수첩 데이터 (2026-12-10 조사). 거리: 호계동 효성아파트 출발, 막히지 않을 때 차로 대략.
+   tab: dog 반려견과 1박 / far 주말 원정 / pub 공공. 근거리(near)는 min ≤ 40 으로 자동.
+   p: 평일 1박 기준가(원). heat: 텐트 안 등유난로 ok/check/no. fire: 장작 불멍 ok/check/no. dog: ok/check/no */
+const D=[
+{n:"용인 에버오토캠핑장",tab:["dog"],a:"경기 용인시 처인구 포곡읍",min:45,km:40,p:40000,ps:"E존 40,000 · A·D존 50,000 · H존 60,000",size:"9×9m (F노타프 9×6m, H 8×9m)",floor:"파쇄석",dog:"ok",dogT:"A·D·E·F·H존만, 10kg 미만",mm:"23:00~07:00",fire:"ok",fireT:"개인 화로대 OK",heat:"ok",heatT:"12월에 직접 다녀오신 곳 (재확인 권장)",w:"600W",open:"매월 오픈 · 다음 시즌 2027.01.10 10:00",url:"https://camfit.co.kr/camp/666659e213820a001eb3d18c",tel:"0507-0265-8662",
+ spot:[["E04","E존은 다른 존과 떨어진 '아늑존'이고, 그중 끝자리라 타견 동선이 가장 멀어요"],["E03","E04 다음으로 동선이 적고 가격도 E존 4만 원"],["H01","H존 첫 자리라 한쪽만 이웃이 있어요 (8×9m)"]],avoid:"D02: 산책로·통로 쪽이라 강아지가 자주 지나가요",
+ warn:"장박 텐트가 많아요 · 도로·헬기 소음 후기",rv:"후기 많고 관리 깔끔 · 차량·헬기 소음 언급"},
+{n:"여주 캠퍼디",tab:["dog","far"],a:"경기 여주시 북내면 여강로 375",min:70,km:75,p:70000,ps:"반려동물 동반존 70,000 · 타프존 50,000",size:"반려존 12×9m · 타프존 8×8m",floor:"파쇄석",dog:"ok",dogT:"반려동물 동반존(개별 울타리)",mm:"22:30~07:00",fire:"ok",fireT:"텐트 안 화로만 금지",heat:"check",heatT:"금지 목록엔 화목난로·LPG만 있어요 (등유는 전화 확인)",w:"600~700W",open:"오픈일 미정 (캠핏 확인)",url:"https://camfit.co.kr/camp/67bfc6c20b592d001df7fc83",
+ spot:[["반려동물 동반존","사이트마다 울타리가 있고 12×9m로 넓어 때찌가 밖을 덜 봐요"]],rv:"조용하고 벌레 적다는 후기"},
+{n:"하남 따봄캠핑장",tab:["dog"],a:"경기 하남시",min:50,km:45,p:60000,ps:"A-1~3 데크 60,000 · A-4·5 70,000",size:"데크 6×7m~7×8m",floor:"데크 위주",dog:"ok",dogT:"기본 1마리, 추가 1마리 5,000원",mm:"23:00~07:00",fire:"check",fireT:"데크 사이트라 화로 받침 필요한지 확인",heat:"check",heatT:"정책에 언급 없음",w:"1kW (후기)",open:"2027.01.01 11:00",url:"https://camfit.co.kr/camp/628721e384e43a001fc12589",
+ spot:[["A-4·A-5","7×8m로 A-1~3보다 넓어요"]],rv:"깨끗 · 가을에도 모기"},
+{n:"강화 마리원관광농원",tab:["dog"],a:"인천 강화군 (강화도 초입)",min:75,km:70,p:45000,ps:"45,000 + 반려견 5,000 · 평일 솔캠 30,000",size:"중앙1·2 9×11m · 숲 4.5×9.5m",floor:"파쇄석·자갈",dog:"ok",dogT:"10kg 미만 최대 2마리, 5,000원",mm:"23:00~08:00",fire:"ok",fireT:"23시까지, 외부 장작 반입 금지(매점 구매)",heat:"check",heatT:"정책에 언급 없음",w:"",open:"2027.01.01 09:00",url:"https://camfit.co.kr/camp/69913d100d5db4001d3ab6ce",
+ spot:[["중앙 1·2","9×11m로 가장 넓어 텐트+울타리 치고도 여유"]],avoid:"숲 1·2: 4.5m 폭이라 좁아요",rv:"최근 후기에 큰 불만 없음"},
+{n:"파주 산머루농원",tab:["dog"],a:"경기 파주시",min:65,km:60,p:60000,ps:"60,000",size:"9×9m 내외 (구역별 7×7~7×14m)",floor:"파쇄석·잔디",dog:"ok",dogT:"10kg 미만 2마리",mm:"23:00~07:00",fire:"ok",fireT:"화로대 사용",heat:"check",heatT:"전기난로는 금지 (등유는 확인)",w:"",open:"2027.01.01 09:00",url:"https://camfit.co.kr/camp/62fdf464ef3e2d001f2b951c",
+ spot:[["A 사이트","B는 자리 선착순 배정이라 A로 지정 예약"]],rv:"후기에 큰 불만 없음"},
+{n:"화성 휘게캠피크",tab:["dog"],a:"경기 화성시 우정읍 궁평항로 81-70",min:60,km:60,p:50000,ps:"A01~A09 50,000 · A10 60,000",size:"10×10~10×12m (A10 16×12m)",floor:"파쇄석",dog:"ok",dogT:"가능, 무게 규정 없음",mm:"23:00~08:00",fire:"ok",fireT:"",heat:"ok",heatT:"팬히터 대여 28,000원",w:"",open:"매일 09:00 하루씩 오픈",url:"https://camfit.co.kr/camp/6764ecc373197d001d1f6008",
+ spot:[["A10","16×12m라 옆 사이트와 거리가 멀어요 (1만 원 더)"],["A01~A03","10×12m로 기본 사이트도 넓어요"]],rv:"사이트 넓고 매너타임 잘 지켜짐"},
+{n:"강화 씨사이드힐",tab:["dog"],a:"인천 강화군",min:90,km:85,p:50000,ps:"메이플존 50,000",size:"8×6m",floor:"파쇄석",dog:"ok",dogT:"메이플존만, 20kg 미만 1마리 무료 · 추가 2마리까지",mm:"22:00~08:00",fire:"ok",fireT:"",heat:"check",heatT:"전열기 600W 미만만 언급",w:"600W 미만",open:"2027.01.02 12:00",url:"https://camfit.co.kr/camp/69b14a9e4386d8001dae2c54",
+ spot:[["메이플존","애견 울타리가 설치된 유일한 존"]],warn:"매너타임 22시부터 순찰, 경고 2번이면 퇴촌",rv:"전 사이트 바다 뷰"},
+{n:"화성 탄도호캠핑장",tab:["dog"],a:"경기 화성시 송산면",min:50,km:45,p:50000,ps:"A·B·C 50,000 · A14·15 100,000",size:"8×8m (A14·15 16×8m)",floor:"파쇄석",dog:"check",dogT:"가능, 무게 규정 확인",mm:"23:00~07:00",fire:"ok",fireT:"",heat:"check",heatT:"",w:"고용량 금지",open:"매일 00:00 하루씩 오픈",url:"https://camfit.co.kr/camp/624fc9982a9c39001e49d105",
+ spot:[["A14·A15","두 배 크기(16×8m)라 이웃과 떨어져요, 대신 10만 원"]],rv:"숲 벌레 · 노을 뷰"},
+{n:"포천 캠프다온",tab:["dog"],a:"경기 포천시",min:90,km:80,p:70000,ps:"F애견존 70,000 · A애견존 100,000",size:"F 10×9m · A 7.5×10m",floor:"파쇄석",dog:"ok",dogT:"애견존 A7~A10·F1~F3, 10kg 미만 2마리",mm:"22:00~07:00",fire:"ok",fireT:"매너타임엔 불멍 금지",heat:"check",heatT:"텐트 안 화로·촛불 금지 (난로는 확인)",w:"1100W 미만",open:"애견존은 일반보다 7일 먼저",url:"https://camfit.co.kr/camp/65000f57e23a8c001e02b1e4",
+ spot:[["F1~F3","A 애견존보다 넓고(10×9m) 3만 원 싸요"]],warn:"매너타임 경고 2번이면 퇴실",rv:"방역 꼼꼼 · 매너타임 잘 지켜짐"},
+{n:"진천 스타밸리",tab:["dog","far"],a:"충북 진천군 배티로 425",min:70,km:80,p:70000,ps:"A·B존 70,000 · 큰 사이트 80,000",size:"10×10m (일부 12×12m)",floor:"파쇄석",dog:"ok",dogT:"목줄 또는 강아지 펜스 필수, 개별화장실엔 출입 금지",mm:"23:00~08:00 (자정 전체 소등)",fire:"ok",fireT:"",heat:"check",heatT:"",w:"1000W",open:"오픈일 미정 (캠핏 확인)",url:"https://camfit.co.kr/camp/6125a5bfc53877001e03ab03",tel:"010-4276-7459",route:"평택화성 → 평택제천 → 진천IC",
+ spot:[["12×12m 사이트","가장 넓어 펜스 치기 좋아요"]],rv:"사이트마다 개별 화장실·샤워실"},
+{n:"안양 산마을캠핑장",tab:["dog"],a:"경기 안양시 동안구 평촌대로 452-2",min:10,km:5,p:30000,ps:"평일 B구역 연박 시 1박 30,000",size:"확인 필요",floor:"",dog:"check",dogT:"규정은 1마리 · 평일엔 두 마리로 다녀오셨어요",mm:"확인 필요",fire:"ok",fireT:"",heat:"check",heatT:"",w:"1kW",open:"",memo:"직접 다녀온 곳"},
+{n:"성남 율동공원 캠핑장",tab:["dog","pub"],a:"경기 성남시 분당구 율동 124-2",min:30,km:20,p:30000,ps:"오토·반려 30,000 · 주말 40,000",size:"오토 8×8m · 반려 8×7~8m",floor:"파쇄석",dog:"ok",dogT:"반려견 사이트(F)만, 동물등록 필수",mm:"22:00~",fire:"check",fireT:"데크는 화로대 금지 · 불멍 제한 후기",heat:"check",heatT:"",w:"600W",open:"성남시민 우선 추첨, 잔여분 타지역",disc:"성남시민 우선 예약",
+ warn:"반려견 사이트끼리 붙어 있어 때찌가 짖을 수 있어요 · 닭 소리"},
+{n:"진천 초평밤나무캠핑장",tab:["far"],a:"충북 진천군 초평면 평화로 177",min:85,km:100,p:50000,ps:"50,000",size:"7×8m",floor:"파쇄석·잔디",dog:"ok",dogT:"관리 잘하면 대형견도 가능",mm:"확인 필요",fire:"check",fireT:"",heat:"check",heatT:"",w:"",open:"사계절 운영",tel:"0507-1375-7719",route:"평택제천 → 진천IC",rv:"밤나무 숲 · 저수지 근처",gc:1},
+{n:"진천 아빠캠핑가",tab:["far"],a:"충북 진천군 백곡면 안구수길 34-28",min:75,km:85,p:40000,ps:"40,000~100,000",size:"파쇄석 7×7m",floor:"파쇄석",dog:"ok",dogT:"대형견도 가능",mm:"확인 필요",fire:"ok",fireT:"장작 판매",heat:"check",heatT:"",w:"",open:"사계절 운영",tel:"010-3144-4640",route:"평택제천 → 진천IC",rv:"낚시터 함께 운영",gc:1},
+{n:"안성 히든캠프",tab:["far"],a:"경기 안성시",min:60,km:60,p:60000,ps:"그린존 60,000",size:"8×9m",floor:"파쇄석",dog:"ok",dogT:"10kg 미만",mm:"22:00~08:00",fire:"ok",fireT:"글램핑만 개인 화로 금지",heat:"check",heatT:"",w:"600W",open:"오픈일 미정",url:"https://camfit.co.kr/camp/62a1b9cd63b1e7001f5df5a7",route:"평택화성 → 평택제천 → 남안성IC",rv:"호수 뷰 · 캠핑로그 712개"},
+{n:"진천 더빌리지",tab:["far"],a:"충북 진천군 봉죽2길 20-78",min:80,km:90,p:90000,ps:"90,000~130,000",size:"9×14m 내외",floor:"파쇄석",dog:"ok",dogT:"캐빈·수영장 주변 출입 금지",mm:"22:00~08:00",fire:"ok",fireT:"화로대 필수",heat:"check",heatT:"",w:"",open:"캠핏 확인",url:"https://camfit.co.kr/camp/686b973b78283a001db31498",route:"평택제천 → 진천IC",rv:"시설 최상급 · 비쌈"},
+{n:"스테이아웃 제천",tab:["far"],a:"충북 제천시 금성면 청풍호로 1623",min:120,km:150,p:45000,ps:"E 호수존 45,000 · F1 단독 60,000 · G1 30,000",size:"8×8m (F1 15×6.5m)",floor:"파쇄석",dog:"ok",dogT:"반려견 전용존",mm:"24:00~07:00",fire:"ok",fireT:"23~24시 '무언 불멍' 시간",heat:"ok",heatT:"난로 대여 20,000원",w:"1100W 이상",open:"2027.02.01 21:00",url:"https://camfit.co.kr/camp/669f445312cd86001ecf113d",route:"영동 → 중부내륙 (영동 정체 주의)",
+ spot:[["F1 단독존","이웃 없는 단독 사이트"],["E 호수존","호수 뷰, 4만 5천 원"]],avoid:"G1: 싸지만 짐을 카트로 옮겨야 해요",rv:"옆 고깃집 손님 소음 후기"},
+{n:"제천 백운썬밸리",tab:["far"],a:"충북 제천시 백운면",min:115,km:140,p:70000,ps:"70,000",size:"6×7.5~7.5×12m",floor:"파쇄석",dog:"ok",dogT:"1~7번 사이트만",mm:"22:30~07:30",fire:"ok",fireT:"1~6번은 설치된 쟁반 위에서",heat:"check",heatT:"",w:"1100W",open:"2027.01.01 20:00",url:"https://camfit.co.kr/camp/629edbe3692d55001e3ef9ba",
+ spot:[["06","반려 가능 1~7번 중 가장 넓어요(7.5×12m)"],["05","7.5×10m, 06 다음으로 넓어요"]],rv:"전 사이트 개별화장실"},
+{n:"충주 목계솔밭캠핑장",tab:["far","pub"],a:"충북 충주시 중앙탑면 첨단산업로 1438",min:100,km:110,p:10000,ps:"주중 10,000~30,000",size:"확인 필요",floor:"",dog:"check",dogT:"확인 필요",mm:"확인 필요",fire:"ok",fireT:"",heat:"check",heatT:"",w:"",open:"충주시 예약 사이트",rv:"솔밭 · 남한강"},
+{n:"안양 병목안캠핑장",tab:["pub"],a:"경기 안양시 만안구 병목안로247번길 37",min:15,km:7,p:0,ps:"요금 확인 필요 (안양시민 30% 할인)",size:"데크",floor:"데크",dog:"no",dogT:"반려동물 금지",mm:"확인 필요",fire:"check",fireT:"",heat:"check",heatT:"",w:"",open:"매월 5일 11:00 다음 달분 전체 예약",disc:"안양시민 30%",closed:"12~1월 휴장",tel:"031-389-5299"},
+{n:"의왕 바라산휴양림 야영장",tab:["pub"],a:"경기 의왕시 바라산로 84",min:20,km:12,p:14000,ps:"평일 14,000 · 주말 20,000",size:"신규 데크 4×7.5m (기존 3.5×3.5m)",floor:"데크",dog:"no",dogT:"확인 필요",mm:"확인 필요",fire:"check",fireT:"",heat:"check",heatT:"",w:"",open:"의왕시민 1~2일 추첨 → 타지역 6~7일 추첨 → 11일 09:00 선착순",disc:"의왕시민 30%",book:"https://www.foresttrip.go.kr",tel:"031-8086-7482"},
+{n:"의왕 왕송호수캠핑장",tab:["pub"],a:"경기 의왕시 왕송호수",min:15,km:8,p:10000,ps:"데크 평일 20,000 → 2026.12~2027.03 평일 반값",size:"데크",floor:"데크",dog:"no",dogT:"확인 필요",mm:"확인 필요",fire:"check",fireT:"",heat:"no",heatT:"기름난로 금지 (전에 확인하신 내용)",w:"",open:"매월 추첨 · 일정은 공지사항",disc:"평일 반값 (지역 무관)",book:"https://www.uuc.or.kr/camp/main/view",tel:"031-8086-7371"},
+{n:"서울대공원 캠핑장",tab:["pub"],a:"경기 과천시 대공원광장로 102",min:20,km:11,p:15000,ps:"15,000",size:"확인 필요",floor:"",dog:"no",dogT:"확인 필요",mm:"확인 필요",fire:"check",fireT:"",heat:"check",heatT:"",w:"",open:"서울의 공원 예약",book:"https://parks.seoul.go.kr"},
+{n:"안산 화랑오토캠핑장",tab:["pub"],a:"경기 안산시 단원구 동산로 268",min:25,km:18,p:25000,ps:"오토 목~일 25,000 · 금토 30,000",size:"확인 필요",floor:"",dog:"no",dogT:"확인 필요",mm:"확인 필요",fire:"ok",fireT:"불멍 후기 있음",heat:"check",heatT:"",w:"1100W",open:"매월 1~7일 안산시민 우선 추첨 · 8일 10:00 발표",disc:"안산시민 30%",book:"https://hwarangcamp.ansanuc.net",
+ spot:[["외곽 사이트","도로 쪽 진입이 쉬워 짐 옮기기 편하다는 소개"]]},
+{n:"평택 진위천유원지",tab:["pub"],a:"경기 평택시 진위면 진위서로 264-15",min:40,km:38,p:30000,ps:"일반 30,000 · 평택시민 20,000",size:"확인 필요",floor:"",dog:"check",dogT:"확인 필요",mm:"확인 필요",fire:"ok",fireT:"",heat:"check",heatT:"",w:"",open:"평택시민 전월 15~19일 · 전국 전월 20일 14:00",disc:"평택시민 20,000원",book:"https://www.puc.or.kr/business/jinweepark.do",tel:"031-665-6231",warn:"근처 비행장·공사장 소음 안내"},
+{n:"상암 노을캠핑장",tab:["pub"],a:"서울 마포구 하늘공원로 108-1",min:50,km:30,p:13000,ps:"전기 13,000 · 반려견 E구역 33,000",size:"",floor:"잔디",dog:"ok",dogT:"E구역 반려견 2마리, 나무 울타리",mm:"확인 필요",fire:"check",fireT:"",heat:"check",heatT:"",w:"",open:"매월 15일 14:00 다음 달분",closed:"4~11월만 운영",book:"https://tickets.interpark.com",warn:"주차장에서 전동차로 이동 (오토 아님)"}
+];
+</script>
+<script>
+{
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const st={get(k,f){try{const v=localStorage.getItem(k);return v?JSON.parse(v):f}catch(e){return f}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const mon=new Date().getMonth()+1, winter=[11,12,1,2,3].includes(mon);
+document.getElementById("winter").hidden=!winter;
+const isOpen=d=>{if(!d.closed)return true;if(/12~1월/.test(d.closed))return ![12,1].includes(mon);if(/4~11월/.test(d.closed))return mon>=4&&mon<=11;return true};
+const TABS=[
+ ["dog","반려견과 1박",d=>d.tab.includes("dog"),"때찌·때꾸와 함께 가는 곳. 때찌 기준으로 걱정되는 곳은 '때찌 주의'로 표시했어요."],
+ ["near","근거리 캠프닉·1박",d=>d.min<=40,"40분 이내. 강아지 없이 가볍게 다녀올 곳이라 반려견 규정은 따지지 않아요."],
+ ["far","주말 원정",d=>d.tab.includes("far"),"멀어도 주말에 덜 막히는 길(평택화성 → 평택제천 고속도로 쪽)로 가는 곳 위주예요."],
+ ["pub","공공 캠핑장",d=>d.tab.includes("pub"),"시·군·도시공사 운영. 예약 오픈일과 시민 할인을 같이 적었어요."],
+ ["saved","찜",d=>saved.has(d.n),"하트를 누른 곳이 모여요."]];
+let saved=new Set(st.get("cn_saved",[])), notes=st.get("cn_notes",{});
+let tab=st.get("cn_tab","dog"), sort=st.get("cn_sort","min"); const F=new Set(st.get("cn_f",[]));
+if(!TABS.some(t=>t[0]===tab))tab="dog";
+const yn={ok:["ok","가능"],check:["chk","확인 필요"],no:["no","안 됨"]};
+const won=n=>n?n.toLocaleString("ko-KR")+"원":"확인 필요";
+
+function rows(){const t=TABS.find(x=>x[0]===tab);let r=D.filter(t[2]);
+ if(F.has("fire"))r=r.filter(d=>d.fire==="ok");
+ if(F.has("heat"))r=r.filter(d=>d.heat==="ok");
+ if(F.has("cheap"))r=r.filter(d=>d.p&&d.p<=50000);
+ if(F.has("open"))r=r.filter(isOpen);
+ return r.sort((a,b)=>sort==="p"?((a.p||9e9)-(b.p||9e9)):(a.min-b.min))}
+
+function card(d){
+ const tags=[];
+ if(d.tab.includes("pub"))tags.push('<span class="tag">공공</span>');
+ if(d.min<=40)tags.push('<span class="tag">근거리</span>');
+ if(d.p>50000)tags.push('<span class="tag w">비싼 편</span>');
+ if(!isOpen(d))tags.push(`<span class="tag x">${esc(d.closed)}</span>`);
+ else if(d.closed)tags.push(`<span class="tag">${esc(d.closed)}</span>`);
+ if(winter&&d.heat==="no")tags.push('<span class="tag x">겨울 난로 안 됨</span>');
+ else if(winter&&d.heat==="check")tags.push('<span class="tag w">난로 전화 확인</span>');
+ if(d.warn&&tab==="dog")tags.push('<span class="tag w">때찌 주의</span>');
+ const y=k=>{const v=yn[d[k]]||yn.check;return `<span class="${v[0]}">${v[1]}</span>`};
+ const dogRow=tab==="near"?"":`<dt>반려견</dt><dd>${y("dog")} ${esc(d.dogT)}</dd>`;
+ const spot=d.spot?`<div class="spot"><b>명당</b><ul>${d.spot.map(s=>`<li><b>${esc(s[0])}</b>: ${esc(s[1])}</li>`).join("")}</ul>${d.avoid?`<div class="avoid">피할 자리 · ${esc(d.avoid)}</div>`:""}</div>`:"";
+ const map="https://map.naver.com/p/search/"+encodeURIComponent(d.n);
+ const links=[d.url&&`<a href="${esc(d.url)}" target="_blank" rel="noopener">캠핏 상세</a>`,d.book&&`<a href="${esc(d.book)}" target="_blank" rel="noopener">예약 사이트</a>`,`<a href="${map}" target="_blank" rel="noopener">네이버 지도</a>`,`<a href="https://camfit.co.kr/search/result?keyword=${encodeURIComponent(d.n.replace(/^\S+ /,""))}" target="_blank" rel="noopener">캠핏 검색</a>`].filter(Boolean).join("");
+ return `<article class="card">
+ <div class="top"><h2>${esc(d.n)}</h2><button class="heart" data-h="${esc(d.n)}" aria-pressed="${saved.has(d.n)}" aria-label="찜하기">${saved.has(d.n)?"♥":"♡"}</button></div>
+ <div class="tags">${tags.join("")}</div>
+ <div class="price">${won(d.p)}<small>${esc(d.ps)}</small></div>
+ <dl class="kv">
+ <dt>거리</dt><dd>약 ${d.min}분 · ${d.km}km${d.route?` · ${esc(d.route)}`:""}</dd>
+ <dt>사이트</dt><dd>${esc(d.size||"확인 필요")}${d.floor?` · ${esc(d.floor)}`:""}</dd>
+ ${dogRow}
+ <dt>매너타임</dt><dd>${esc(d.mm)}</dd>
+ <dt>장작</dt><dd>${y("fire")} ${esc(d.fireT||"")}</dd>
+ <dt>등유난로</dt><dd>${y("heat")} ${esc(d.heatT||"")}</dd>
+ </dl>
+ ${spot}
+ <details><summary>예약·정책·메모</summary>
+ <dl class="kv">
+ ${d.open?`<dt>예약 오픈</dt><dd>${esc(d.open)}</dd>`:""}
+ ${d.disc?`<dt>할인</dt><dd>${esc(d.disc)}</dd>`:""}
+ ${d.w?`<dt>전기</dt><dd>${esc(d.w)}</dd>`:""}
+ ${d.tel?`<dt>전화</dt><dd>${esc(d.tel)}</dd>`:""}
+ ${d.warn?`<dt>주의</dt><dd>${esc(d.warn)}</dd>`:""}
+ ${d.rv?`<dt>후기</dt><dd>${esc(d.rv)}</dd>`:""}
+ ${d.memo?`<dt>메모</dt><dd>${esc(d.memo)}</dd>`:""}
+ <dt>주소</dt><dd>${esc(d.a)}</dd>
+ </dl>
+ <div class="links">${links}</div>
+ <textarea data-n="${esc(d.n)}" placeholder="내 메모 (이 브라우저에 저장)">${esc(notes[d.n]||"")}</textarea>
+ </details>
+ </article>`}
+
+function render(){
+ document.getElementById("tabs").innerHTML=TABS.map(t=>`<button role="tab" data-t="${t[0]}" aria-selected="${t[0]===tab}">${t[1]}<small>${D.filter(t[2]).length}</small></button>`).join("");
+ document.querySelectorAll("#ctl .chip").forEach(b=>b.setAttribute("aria-pressed",F.has(b.dataset.f)));
+ document.getElementById("sort").value=sort;
+ document.getElementById("desc").textContent=TABS.find(t=>t[0]===tab)[3];
+ const r=rows();document.getElementById("list").innerHTML=r.map(card).join("");
+ document.getElementById("empty").hidden=r.length>0;
+ st.set("cn_tab",tab);st.set("cn_sort",sort);st.set("cn_f",[...F]);
+ if(location.hash!=="#"+tab)history.replaceState(null,"","#"+tab);
+}
+document.getElementById("tabs").addEventListener("click",e=>{const b=e.target.closest("[data-t]");if(b){tab=b.dataset.t;render()}});
+document.getElementById("ctl").addEventListener("click",e=>{const b=e.target.closest("[data-f]");if(!b)return;F.has(b.dataset.f)?F.delete(b.dataset.f):F.add(b.dataset.f);render()});
+document.getElementById("sort").addEventListener("change",e=>{sort=e.target.value;render()});
+document.getElementById("list").addEventListener("click",e=>{const b=e.target.closest("[data-h]");if(!b)return;const n=b.dataset.h;saved.has(n)?saved.delete(n):saved.add(n);st.set("cn_saved",[...saved]);render()});
+document.getElementById("list").addEventListener("input",e=>{const t=e.target.closest("textarea[data-n]");if(!t)return;notes[t.dataset.n]=t.value;st.set("cn_notes",notes)});
+const h=location.hash.slice(1);if(TABS.some(t=>t[0]===h))tab=h;
+addEventListener("hashchange",()=>{const h=location.hash.slice(1);if(TABS.some(t=>t[0]===h)&&h!==tab){tab=h;render()}});
+render();
+}
+</script>
+</body>
+</html>
