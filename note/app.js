@@ -203,8 +203,11 @@ function openSheet(title,html,forId,bare){
 }
 function closeSheet(){sheet.classList.remove("on");scrim.classList.remove("on");document.documentElement.style.overflow="";sheetFor=null;
   setTimeout(()=>{if(!sheet.classList.contains("on"))sheet.hidden=true},430);if(lastFocus)lastFocus.focus({preventScroll:true})}
-function cond(icon,label,state,text,ek,d){const m=d&&d.mine&&d.mine[ek];const inner=`<div class="ctt"><i aria-hidden="true">${ICO[icon]?ic(ICO[icon]):icon}</i><b>${label}</b><span class="st ${state}">${state==="ok"?"확인됨":state==="check"?"물어보기":"안 됨"}</span></div><small>${esc(text)}</small>${m?`<em class="minetag">✍️ 내가 확인${m.at?` · ${esc(m.at.slice(5).replace("-","/"))}`:""}</em>`:ek?`<em class="edithint">눌러서 고치기</em>`:""}`;
-  return ek&&d&&!d.user?`<button type="button" class="ctile ${state}${m?" byme":""}" data-econd="${d.id}" data-ek="${ek}" data-el="${esc(label)}" aria-label="${esc(label)} 직접 고치기">${inner}</button>`:`<div class="ctile ${state}">${inner}</div>`}
+const STW_T={ok:"가능",check:"확인 필요",no:"안 됨"};
+function cond(icon,label,state,text,ek,d){const m=d&&d.mine&&d.mine[ek];const st=state==="ok"?"ok":state==="no"?"no":"check";
+  const word=["sz","mt"].includes(ek)?(st==="check"?"확인 필요":""):STW_T[st];
+  const inner=`<i class="ci" aria-hidden="true">${ICO[icon]?ic(ICO[icon]):icon}</i><span class="cl"><b>${label}${m?' <em class="minetag">내가 확인</em>':""}</b><small>${esc(text)}</small></span>${word?`<span class="cs ${st}">${word}</span>`:""}`;
+  return ek&&d&&!d.user?`<button type="button" class="crow" data-econd="${d.id}" data-ek="${ek}" data-el="${esc(label)}" aria-label="${esc(label)} 고치기">${inner}<span class="chev" aria-hidden="true">›</span></button>`:`<div class="crow">${inner}</div>`}
 function gallery(d){
   const g=gco(d);const np=NPHOTO[d.id];const useG=g&&g.imgs&&g.imgs.length>=2;const imgs=useG?g.imgs:np&&np.imgs.length?np.imgs:[];const cr=useG?CREDIT:NCREDIT;
   if(imgs.length<2)return `<div class="hero">${thumb(d,"h")}</div>`;
@@ -258,25 +261,26 @@ function detail(id){
   const facts=[d.plus,...(d.memo?d.memo.split(/\s*·\s*/):[]),...(d.extra||[])].filter(Boolean);
   const tel=g&&g.tel?g.tel.replace(/[^0-9-]/g,""):"";
   const book=d.noji?{u:`https://map.naver.com/p/search/${encodeURIComponent(d.kw||d.n)}`,t:"지도로 길찾기"}:d.near?{u:d.g.book||gcUrl(d),t:d.g.book?"예약 페이지":"고캠핑에서 보기"}:d.url?{u:d.url,t:"예약하러 가기"}:d.biz?{u:`https://m.booking.naver.com/booking/3/bizes/${encodeURIComponent(d.biz)}`,t:"네이버 예약하기"}:{u:`https://camfit.co.kr/search/result?keyword=${encodeURIComponent(kw(d))}`,t:"캠핏에서 찾기"};
-  openSheet(d.n,`${gallery(d)}
-   <div class="dt"><div class="dtitle"><h3>${esc(d.n)}</h3><button type="button" class="pickbtn" data-pick-toggle="${d.id}" aria-pressed="${isPick(d)}" aria-label="지쏘 픽">${isPick(d)?"💚 지쏘 픽":"🤍 픽하기"}</button></div>
-    ${alertsOf(d).map(t=>`<p class="alertbox">⛔ 지금 주의: ${esc(t)}</p>`).join("")}
-    <p class="dmeta">${(R[d.r]||["지역 미입력"])[0]} · 집에서 차로 ${dist(d)}${d.lg?` · 캠핑로그 ${d.lg.toLocaleString()}`:""}</p>
-    ${d.a?`<p class="daddr"><span>${esc(d.a)}</span><button class="copy" data-copy="${esc(d.a)}">복사</button></p>`:""}</div>
-   <div class="dverdict">${verdict(d,true)}<button type="button" class="cmpbtn in" data-cmp="${d.id}" aria-pressed="${cmp.has(d.id)}">${cmp.has(d.id)?"✓ 비교 담음":"＋ 비교에 담기"}</button></div>
-   ${scoreBox(d)}
-   <section class="dsec" aria-label="조건"><div class="ctg">${c}</div></section>
-   ${asks.length?`<section class="askbox"><b>📞 전화로 확인할 것</b><ul>${asks.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>${diffs(d,g).length?`<small>고캠핑 정보와 다른 부분이 있어요. 고캠핑 정보가 예전 것일 수 있어요.</small>`:""}</section>`:""}
-   ${rv}
-   ${blogBox(d)}
-   ${sitesBox(d)}
-   ${dayBox(d)}
-   ${spotsBox(d)}
-   ${facts.length?`<section class="facts"><b>📌 알아둘 것</b><ul>${facts.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></section>`:""}
-   ${g?gcBox(g,d):""}
-   ${links(d)}
-   <div class="memo-in"><b>📝 내 메모</b><textarea id="noteText" placeholder="캠핏·카페에서 확인한 것, 통화 결과 등을 적어두세요">${esc(notes[d.id]||"")}</textarea><div class="row"><span class="hint" id="noteState">${shared.mode==="live"?"공유 기록에 저장돼요":"이 브라우저에 저장돼요"}</span><span style="display:flex;gap:8px">${d.user?`<button class="sbtn danger" data-del="${d.id}">삭제</button><button class="sbtn ghost" data-edit="${d.id}">수정</button>`:""}<button class="sbtn" data-savenote="${d.id}">메모 저장</button></span></div></div>
-   <div class="cta"><div class="p"><b>${priceLbl(d)}</b>${perLbl(d)}<small>${esc(d.ps||"")}${d.fee?` · 반려견 ${esc(d.fee)}`:""}</small></div>
+  const heart=`<button type="button" class="dact" data-heart="${d.id}" aria-pressed="${saved.has(d.id)}">${saved.has(d.id)?"♥ 찜함":"♡ 찜"}</button>`;
+  const facts2=facts.length?`<details class="dc fold"><summary><b>알아둘 것</b><span>${facts.length}개</span></summary><ul class="plain">${facts.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></details>`:"";
+  openSheet(d.n,`<section class="dc dtop">${gallery(d)}
+   <div class="dt"><h3>${esc(d.n)}</h3>
+    <p class="dmeta">${(R[d.r]||["지역 미입력"])[0]} · 집에서 차로 ${dist(d)}</p>
+    ${d.a?`<p class="daddr"><span>${esc(d.a)}</span><button class="copy" data-copy="${esc(d.a)}">복사</button></p>`:""}
+    <div class="dacts"><button type="button" class="dact" data-pick-toggle="${d.id}" aria-pressed="${isPick(d)}">${isPick(d)?"💚 지쏘 픽":"🤍 픽"}</button>${heart}<button type="button" class="dact cmpbtn in" data-cmp="${d.id}" aria-pressed="${cmp.has(d.id)}">${cmp.has(d.id)?"✓ 비교 담음":"＋ 비교에 담기"}</button></div>
+    ${alertsOf(d).map(t=>`<p class="alertbox">${esc(t)}</p>`).join("")}</div></section>
+   <section class="dc sum">${verdict(d,true)}${scoreBox(d)}</section>
+   <section class="dc"><h4 class="dh">캠핑장 정보 <small>눌러서 고칠 수 있어요</small></h4><div class="clist">${c}</div></section>
+   ${asks.length?`<section class="dc"><h4 class="dh">전화로 확인할 것</h4><ul class="plain">${asks.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></section>`:""}
+   ${spotsBox(d)?`<section class="dc">${spotsBox(d)}</section>`:""}
+   ${sitesBox(d)?`<section class="dc">${sitesBox(d)}</section>`:""}
+   ${dayBox(d)?`<section class="dc">${dayBox(d)}</section>`:""}
+   ${(blogBox(d)||rv)?`<details class="dc fold"><summary><b>후기 요약</b><span>${d.brv?esc(String(d.brv.s).slice(0,22)):""}</span></summary>${blogBox(d)}${rv}</details>`:""}
+   ${facts2}
+   ${g?`<section class="dc">${gcBox(g,d)}</section>`:""}
+   <section class="dc">${links(d)}</section>
+   <section class="dc"><div class="memo-in"><b>내 메모</b><textarea id="noteText" placeholder="통화 결과, 다녀온 느낌 등을 적어두세요">${esc(notes[d.id]||"")}</textarea><div class="row"><span class="hint" id="noteState">${shared.mode==="live"?"공유 기록에 저장돼요":"이 브라우저에 저장돼요"}</span><span style="display:flex;gap:8px">${d.user?`<button class="sbtn danger" data-del="${d.id}">삭제</button><button class="sbtn ghost" data-edit="${d.id}">수정</button>`:""}<button class="sbtn" data-savenote="${d.id}">메모 저장</button></span></div></div></section>
+   <div class="cta"><div class="p"><b>${priceLbl(d)}</b>${perLbl(d)}<small>${esc(d.ps||"")}</small></div>
     ${tel?`<a class="callbtn" href="tel:${tel}" aria-label="전화 걸기 ${esc(g.tel)}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg></a>`:""}
     <a class="go" href="${esc(book.u)}" target="_blank" rel="noopener">${book.t}</a></div>`,d.id,true);
 }
@@ -327,7 +331,7 @@ function delAdded(id){
 }
 document.addEventListener("click",e=>{
   const t=e.target.closest("button,[data-open]");if(!t)return;
-  if(t.dataset.heart){const id=t.dataset.heart;saved.has(id)?saved.delete(id):saved.add(id);persist("saved");t.setAttribute("aria-pressed",saved.has(id));const sn=document.getElementById("savedN");sn.hidden=!saved.size;sn.textContent=saved.size;if(view==="saved")render();return}
+  if(t.dataset.heart){const id=t.dataset.heart;saved.has(id)?saved.delete(id):saved.add(id);persist("saved");const sn=document.getElementById("savedN");sn.hidden=!saved.size;sn.textContent=saved.size;render();if(t.closest("#sheet"))detail(id);toast(saved.has(id)?"찜했어요":"찜에서 뺐어요");return}
   if(t.dataset.open){detail(t.dataset.open);return}
   if(t.dataset.go){location.hash=t.dataset.go;return}
   if(t.dataset.r){region=t.dataset.r;render();if(t.closest("#sheet"))filterSheet();return}
@@ -451,7 +455,7 @@ document.addEventListener("click",e=>{
 
 /* ---------- 시작: 데이터 받기 ---------- */
 (async()=>{
-  const V="20261210g";
+  const V="20261210i";
   try{
     const [c,__,_,p]=await Promise.all([fetch("camps.json?v="+V).then(r=>r.json()),fetch("naverphotos.json?v="+V).then(r=>r.ok?r.json():{}).catch(()=>({})).then(x=>{NPHOTO=(x&&x.items)||{}}),fetch("coords.json?v="+V).then(r=>r.ok?r.json():{}).catch(()=>({})).then(x=>{COORD=x||{}}),fetch("gocamping.json",{cache:"no-cache"}).then(r=>r.ok?r.json():{camps:{}}).catch(()=>({camps:{}}))]);
     R=Object.fromEntries(c.regions.map(x=>[x.k,[x.name,x.icon]]));D=c.camps;PICKS=c.picks;DROP=c.drop;CALLS=c.calls;DEFAULT_PICKS=c.defaultPicks||[];GC={camps:{},nearby:[],...p};NEAR=(GC.nearby||[]).map(nearCamp);
@@ -538,12 +542,12 @@ function spotsBox(d){
   const sp=d.spots||[];if(!sp.length)return "";
   const good=sp.filter(x=>!x.avoid),bad=sp.filter(x=>x.avoid);
   const li=x=>`<li><b class="spt${x.avoid?" bad":""}">${esc(x.s)}</b><span>${esc(x.why)}</span></li>`;
-  return `<section class="spots"><b>📍 추천 자리</b>${good.length?`<ul>${good.map(li).join("")}</ul>`:""}${bad.length?`<p class="spbad">피할 자리</p><ul>${bad.map(li).join("")}</ul>`:""}${(d.spotSrc||[]).length?`<small>출처: 네이버 블로그 ${d.spotSrc.map((u,i)=>`<a href="${esc(u)}" target="_blank" rel="noopener">${i+1}</a>`).join(" · ")}</small>`:""}</section>`;
+  return `<section class="spots"><b>명당 추천</b>${good.length?`<ul>${good.map(li).join("")}</ul>`:""}${bad.length?`<p class="spbad">피할 자리</p><ul>${bad.map(li).join("")}</ul>`:""}${(d.spotSrc||[]).length?`<small>출처: 네이버 블로그 ${d.spotSrc.map((u,i)=>`<a href="${esc(u)}" target="_blank" rel="noopener">${i+1}</a>`).join(" · ")}</small>`:""}</section>`;
 }
 
 /* 네이버 블로그 후기 요약 (camps.json의 brv) */
 function blogBox(d){const b=d.brv;if(!b)return "";
-  return `<div class="rvbox ${b.lv}"><b>📝 블로그 후기: ${RVL[b.lv][1]}</b><span>${esc(b.s)}</span>${(b.pts||[]).length?`<ul>${b.pts.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`:""}<small>네이버 블로그 ${b.n||(b.src||[]).length}개 분석 · ${esc(b.at||"")} · ${(b.src||[]).map((u,i)=>`<a href="${esc(u)}" target="_blank" rel="noopener">${i+1}</a>`).join(" · ")}</small></div>`}
+  return `<div class="rvbox ${b.lv}"><b>블로그 후기: ${RVL[b.lv][1]}</b><span>${esc(b.s)}</span>${(b.pts||[]).length?`<ul>${b.pts.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`:""}<small>네이버 블로그 ${b.n||(b.src||[]).length}개 분석 · ${esc(b.at||"")} · ${(b.src||[]).map((u,i)=>`<a href="${esc(u)}" target="_blank" rel="noopener">${i+1}</a>`).join(" · ")}</small></div>`}
 
 /* ---------- 지도 (오픈스트리트맵 + Leaflet) ---------- */
 let mapMode=false,COORD={},LMAP=null;const HOME=[37.3853306,126.9479369];
@@ -599,13 +603,13 @@ try{mapMode=localStorage.getItem("camp_note_map")==="1"}catch(e){}
 
 /* 사이트별 가격: 네이버 예약에서 모은 것 (camps.json의 sites) */
 function sitesBox(d){const ss=d.sites||[];if(!ss.length)return "";
-  return `<section class="sites"><b>🏕️ 사이트별 가격 <small>네이버 예약 · ${esc(d.bookAt||"")}</small></b><ul>${ss.map(x=>`<li><div><b>${esc(x.n)}</b>${x.note?`<small>${esc(x.note)}</small>`:""}</div><span>${esc(x.pr||"")}</span></li>`).join("")}</ul>${d.biz?`<a class="lk" style="justify-content:center" href="https://m.booking.naver.com/booking/3/bizes/${encodeURIComponent(d.biz)}" target="_blank" rel="noopener"><b style="background:#03c75a">N</b>네이버 예약에서 날짜별 가격 보기</a>`:""}</section>`}
+  return `<section class="sites"><b>사이트별 가격 <small>네이버 예약 · ${esc(d.bookAt||"")}</small></b><ul>${ss.map(x=>`<li><div><b>${esc(x.n)}</b>${x.note?`<small>${esc(x.note)}</small>`:""}</div><span>${esc(x.pr||"")}</span></li>`).join("")}</ul>${d.biz?`<a class="lk" style="justify-content:center" href="https://m.booking.naver.com/booking/3/bizes/${encodeURIComponent(d.biz)}" target="_blank" rel="noopener"><b style="background:#03c75a">N</b>네이버 예약에서 날짜별 가격 보기</a>`:""}</section>`}
 
 /* 캠프닉 탭의 반려견 동반: 당일 상품에 반려견 가능이 적힌 곳, 또는 (당일 규정이 따로 없으면) 1박 반려견이 확인된 곳 */
 function dogOk(d){if(!d.noji&&d.mine&&d.mine.dog2)return d.mine.dog2.st==="ok";if(d.noji)return !!(d.nj&&d.nj.dog&&d.nj.dog.st==="ok");const day=d.day||[];if(day.some(x=>x.dog===true))return true;if(day.some(x=>x.dog===false)&&!day.some(x=>x.dog===null||x.dog===undefined))return false;return !d.solo&&d.dog2==="ok"}
 
 function dayBox(d){const ds=d.day||[];if(!ds.length)return "";
-  return `<section class="sites"><b>☀️ 당일(캠프닉) 상품 <small>네이버 예약</small></b><ul>${ds.map(x=>`<li><div><b>${esc(x.n)}</b><small>${esc(x.time||"")}${x.dog===true?" · 🐶 반려견 가능":x.dog===false?" · 🐶 반려견 불가":""}</small></div><span>${esc(x.price||"")}</span></li>`).join("")}</ul></section>`}
+  return `<section class="sites"><b>당일(캠프닉) 상품 <small>네이버 예약</small></b><ul>${ds.map(x=>`<li><div><b>${esc(x.n)}</b><small>${esc(x.time||"")}${x.dog===true?" · 🐶 반려견 가능":x.dog===false?" · 🐶 반려견 불가":""}</small></div><span>${esc(x.price||"")}</span></li>`).join("")}</ul></section>`}
 
 /* 지쏘 픽: 상세의 💚 버튼으로 넣고 빼요 (처음엔 camps.json의 defaultPicks) */
 const isPick=d=>(picks||new Set(DEFAULT_PICKS)).has(d.id);
