@@ -1464,6 +1464,276 @@
     "https://gocamping.or.kr/upload/camp/2116/91436BXwPpuiznna4HzzZjXv.jpg",
     "https://gocamping.or.kr/upload/camp/2116/5463PbQ1q79Stzs05nDhRW6j.jpg"
    ]
+  },
+  "nv-38233790": {
+   "gc": "2963",
+   "name": "초막골생태공원 느티나무야영장",
+   "intro": "일반캠핑과 글램핑이 함께하는 공간",
+   "feature": "",
+   "type": "일반야영장",
+   "addr": "경기도 군포시 초막골길 130 (산본동)",
+   "km": 5.5,
+   "tel": "031-390-7666",
+   "home": "https://www.gunpouc.or.kr/fmcs/24",
+   "book": "https://www.gunpouc.or.kr/fmcs/28",
+   "season": "봄,여름,가을,겨울",
+   "days": "평일+주말",
+   "floor": {
+    "자갈": 35
+   },
+   "sbrs": [
+    "전기",
+    "무선인터넷",
+    "온수",
+    "놀이터"
+   ],
+   "pet": "불가능",
+   "fire": "불가",
+   "img": "https://gocamping.or.kr/upload/camp/2963/thumb/thumb_720_7068Mfpk4b4zOe0b9kneXfrj.jpg",
+   "lat": 37.347367,
+   "lng": 126.918132,
+   "imgs": [
+    "https://gocamping.or.kr/upload/camp/2963/thumb/thumb_720_7068Mfpk4b4zOe0b9kneXfrj.jpg",
+    "https://gocamping.or.kr/upload/camp/2963/60134wS6UbbAFzQdh9c3qk72.jpg",
+    "https://gocamping.or.kr/upload/camp/2963/75617RWHPC0oZOtXW3q71pWF.jpg",
+    "https://gocamping.or.kr/upload/camp/2963/7844mwiRhKHPrmqdB5COs3vA.jpg",
+    "https://gocamping.or.kr/upload/camp/2963/84581JYg3XDYOUSc8gEHuRAn.jpg",
+    "https://gocamping.or.kr/upload/camp/2963/2849CBmD0YipjvLdsenJfSpU.jpg",
+    "https://gocamping.or.kr/upload/camp/2963/8581OYN9PqYXH1UAs3vPbtQa.jpg",
+    "https://gocamping.or.kr/upload/camp/2963/0660r4MXaXVfrzlFa6vjjATs.jpg",
+    "https://gocamping.or.kr/upload/camp/2963/7958Pxh8FVP0sifamqI77BPp.jpg",
+    "https://gocamping.or.kr/upload/camp/2963/6201ZoWNfP9lryKY29uewRtR.jpg"
+   ]
+  },
+  "nv-1307411544": {
+   "gc": "6865",
+   "name": "왕송호수 캠핑장",
+   "intro": "유럽형 명품 카라반과 글램핑, 호수 전망 레저 시설을 함께 즐길 수 있는 왕송호수 캠핑장",
+   "feature": "",
+   "type": "일반야영장,카라반,글램핑",
+   "addr": "경기도 의왕시 월암동 571번지 일원",
+   "km": 9.3,
+   "tel": "031-8086-7371",
+   "home": "https://www.uuc.or.kr/camp/main/view",
+   "book": "https://www.uuc.or.kr/base/member/cert/view?menuLevel=2&menuNo=62&uri=%2Fcamp%2Fcamp%2Freservation%2Flist%3FmenuLevel%3D2%26menuNo%3D102",
+   "season": "봄,여름,가을,겨울",
+   "days": "평일+주말",
+   "floor": {
+    "데크": 10
+   },
+   "sbrs": [
+    "전기",
+    "무선인터넷",
+    "온수",
+    "물놀이장",
+    "산책로",
+    "마트.편의점"
+   ],
+   "pet": "불가능",
+   "fire": "개별",
+   "img": "https://gocamping.or.kr/upload/camp/6865/thumb/thumb_720_0235A0hsFA8CRUIgmg3TGvmQ.jpg",
+   "lat": 37.306434,
+   "lng": 126.952089,
+   "imgs": [
+    "https://gocamping.or.kr/upload/camp/6865/thumb/thumb_720_0235A0hsFA8CRUIgmg3TGvmQ.jpg",
+    "https://gocamping.or.kr/upload/camp/6865/0235A0hsFA8CRUIgmg3TGvmQ.jpg",
+    "https://gocamping.or.kr/upload/camp/6865/0563Hgp8VsPnBhpGiG7xVMwg.jpg",
+    "https://gocamping.or.kr/upload/camp/6865/8096L0OoAhipUUMgPdtmDiPZ.jpg",
+    "https://gocamping.or.kr/upload/camp/6865/1481PY5LaYvFUpU0jATEW84f.jpg",
+    "https://gocamping.or.kr/upload/camp/6865/9524dLNMk93jMhnb4TVX0lqO.jpg",
+    "https://gocamping.or.kr/upload/camp/6865/2368Xa5noWOm6mrRlQF1nWN0.jpg",
+    "https://gocamping.or.kr/upload/camp/6865/3846WenaWfQfQ4dj5jrrgBTV.jpg",
+    "https://gocamping.or.kr/upload/camp/6865/0055jMuk5is03f9CDMKNgjZy.jpg",
+    "https://gocamping.or.kr/upload/camp/6865/5175w6lIQO9X0DLNTUgWMBjT.jpg"
+   ]
+  },
+  "nv-1469466921": {
+   "gc": "100658",
+   "name": "물왕호수캠핑",
+   "intro": "",
+   "feature": "",
+   "type": "일반야영장",
+   "addr": "경기 시흥시 물왕수변로 178 (산현동)",
+   "km": 9.7,
+   "tel": "",
+   "home": "",
+   "book": "",
+   "season": "",
+   "days": "",
+   "floor": {},
+   "sbrs": [],
+   "pet": "",
+   "fire": "",
+   "img": "https://gocamping.or.kr/upload/camp/100658/thumb/thumb_720_8408ceYO0PH1zOA98J9iYJpm.jpg",
+   "lat": 37.378665,
+   "lng": 126.841546,
+   "imgs": [
+    "https://gocamping.or.kr/upload/camp/100658/thumb/thumb_720_8408ceYO0PH1zOA98J9iYJpm.jpg",
+    "https://gocamping.or.kr/upload/camp/100658/2871FCnW9SqaZo3CJ5Z6PkvP.jpg",
+    "https://gocamping.or.kr/upload/camp/100658/8408ceYO0PH1zOA98J9iYJpm.jpg",
+    "https://gocamping.or.kr/upload/camp/100658/8633SD4Sl53fRALEgh2ua8WU.jpg",
+    "https://gocamping.or.kr/upload/camp/100658/0230nseSHYOIWCEm4eLylVeY.jpg",
+    "https://gocamping.or.kr/upload/camp/100658/1365n30dO4RaRTRajICloahr.jpg",
+    "https://gocamping.or.kr/upload/camp/100658/9919pzxa1Qj0RNz4k6YdzIWI.jpg",
+    "https://gocamping.or.kr/upload/camp/100658/5026I9lwnh5CZWtw094OIkDY.jpg",
+    "https://gocamping.or.kr/upload/camp/100658/9698ztd0uFyfKVTVKu9yxqch.jpg",
+    "https://gocamping.or.kr/upload/camp/100658/7547pxOseQGkodbxlehQhmCT.jpg"
+   ]
+  },
+  "nv-1159325521": {
+   "gc": "92",
+   "name": "청계산 골든밸리 가족캠핑장",
+   "intro": "서울 판교 도심속에 작은 휴식처 청계산골든밸리캠핑장",
+   "feature": "",
+   "type": "일반야영장,글램핑",
+   "addr": "경기 성남시 수정구 달래내로221번길 17-5 (금토동)",
+   "km": 11.6,
+   "tel": "010-3094-4235",
+   "home": "https://goldenvalleycamping.modoo.at/",
+   "book": "http://ticket.interpark.com/Ticket/Goods/GoodsInfo.asp?GoodsCode=14009928",
+   "season": "봄,여름,가을,겨울",
+   "days": "평일+주말",
+   "floor": {
+    "파쇄석": 18
+   },
+   "sbrs": [
+    "전기",
+    "장작판매",
+    "온수"
+   ],
+   "pet": "불가능",
+   "fire": "개별",
+   "img": "https://gocamping.or.kr/upload/camp/92/thumb/thumb_720_2889m2JPrHI8KwPegd2g0vou.jpg",
+   "lat": 37.416029,
+   "lng": 127.078213,
+   "imgs": [
+    "https://gocamping.or.kr/upload/camp/92/thumb/thumb_720_2889m2JPrHI8KwPegd2g0vou.jpg",
+    "https://gocamping.or.kr/upload/camp/92/7078PE6fw1PTpsRLxsJDWHD7.jpg",
+    "https://gocamping.or.kr/upload/camp/92/2889m2JPrHI8KwPegd2g0vou.jpg",
+    "https://gocamping.or.kr/upload/camp/92/226141ysWbg5Y9sBp6MX0ewT.jpg",
+    "https://gocamping.or.kr/upload/camp/92/0065vn7lmBiZNFmctE1Nyid6.jpg",
+    "https://gocamping.or.kr/upload/camp/92/585538f0NQiYams7NhrrSl0p.jpg",
+    "https://gocamping.or.kr/upload/camp/92/9103EhndhkXZfKbmgk3cA7Du.jpg",
+    "https://gocamping.or.kr/upload/camp/92/5871yaoRijkqIEwFjPHsbXBT.jpg",
+    "https://gocamping.or.kr/upload/camp/92/5906NUJtheXROjmBzaEOeK3q.jpg",
+    "https://gocamping.or.kr/upload/camp/92/6912tdFy82J1mpvs3tEXkIgv.jpg"
+   ]
+  },
+  "nv-33636910": {
+   "gc": "320",
+   "name": "광교호수공원 가족캠핑장",
+   "intro": "도심에서 즐기는 명품 호수공원에 자리한 가족 캠핑장",
+   "feature": "",
+   "type": "자동차야영장",
+   "addr": "경기도 수원시 영통구 하동 광교호수로 57 ",
+   "km": 16.4,
+   "tel": "031-548-0075",
+   "home": "http://www.suwonudc.co.kr/ggcamping",
+   "book": "https://forest.maketicket.co.kr/ticket/GD129",
+   "season": "봄,여름,가을,겨울",
+   "days": "평일+주말",
+   "floor": {
+    "잔디": 6,
+    "데크": 20
+   },
+   "sbrs": [
+    "무선인터넷",
+    "온수",
+    "놀이터"
+   ],
+   "pet": "가능(소형견)",
+   "fire": "불가",
+   "img": "https://gocamping.or.kr/upload/camp/320/thumb/thumb_720_2596woNSq1r7sv3J1rZJdwKq.jpg",
+   "lat": 37.273833,
+   "lng": 127.064858,
+   "imgs": [
+    "https://gocamping.or.kr/upload/camp/320/thumb/thumb_720_2596woNSq1r7sv3J1rZJdwKq.jpg",
+    "https://gocamping.or.kr/upload/camp/320/7891feIrLCBdEC1hYZtCtPGk.jpg",
+    "https://gocamping.or.kr/upload/camp/320/2596woNSq1r7sv3J1rZJdwKq.jpg",
+    "https://gocamping.or.kr/upload/camp/320/561337deBxoQIF2jnIWDBLZg.jpg",
+    "https://gocamping.or.kr/upload/camp/320/8252o8Zv3ajC6xb7EWASmzH8.jpg",
+    "https://gocamping.or.kr/upload/camp/320/4797cJaBmZ2laEYjdVLC5WNS.jpg",
+    "https://gocamping.or.kr/upload/camp/320/6655hgAUFiiX2L5HYFUuvacq.jpg",
+    "https://gocamping.or.kr/upload/camp/320/3057rqDzvvWybMrAymOo6g5U.jpg",
+    "https://gocamping.or.kr/upload/camp/320/63538nAwaFfNasKQqN7HAq3H.jpg",
+    "https://gocamping.or.kr/upload/camp/320/5537hLbMvl4y5ZjdZ2ugZaWO.jpg"
+   ]
+  },
+  "nv-2035915497": {
+   "gc": "101978",
+   "name": "스노우피크 에버랜드 캠프필드",
+   "intro": "Our Nature Begins Here",
+   "feature": "",
+   "type": "일반야영장,자동차야영장",
+   "addr": "경기 용인시 처인구 포곡읍 에버랜드로 392",
+   "km": 24.1,
+   "tel": "031-321-1459",
+   "home": "https://www.snowpeak.co.kr/campfield",
+   "book": "https://www.snowpeak.co.kr/campfield/camps",
+   "season": "봄,여름,가을,겨울",
+   "days": "평일+주말",
+   "floor": {
+    "잔디": 40
+   },
+   "sbrs": [
+    "전기",
+    "무선인터넷",
+    "온수",
+    "산책로",
+    "마트.편의점"
+   ],
+   "pet": "가능",
+   "fire": "불가",
+   "img": "https://gocamping.or.kr/upload/camp/101978/thumb/thumb_720_643576p05fVFF0BVBG1jCxLQ.png",
+   "lat": 37.302844,
+   "lng": 127.199988,
+   "imgs": [
+    "https://gocamping.or.kr/upload/camp/101978/thumb/thumb_720_643576p05fVFF0BVBG1jCxLQ.png",
+    "https://gocamping.or.kr/upload/camp/101978/3988y2ZCgBpdcysSmYfQpoC0.png",
+    "https://gocamping.or.kr/upload/camp/101978/643576p05fVFF0BVBG1jCxLQ.png",
+    "https://gocamping.or.kr/upload/camp/101978/3192pTxhgNx0bT9amO7IircW.jpg",
+    "https://gocamping.or.kr/upload/camp/101978/25568rRMKExTE0Y7YBpWk5oy.jpg",
+    "https://gocamping.or.kr/upload/camp/101978/6116Sz5Dq0DixVUwc1NRuCE6.jpg",
+    "https://gocamping.or.kr/upload/camp/101978/2081l8BVJR8Fm7hlVaKXZGZ6.jpg",
+    "https://gocamping.or.kr/upload/camp/101978/8180DcsmB0eeb9JA1Bkq85xA.jpg",
+    "https://gocamping.or.kr/upload/camp/101978/0181hhGbTiY1BoSBrJeyepTS.jpg",
+    "https://gocamping.or.kr/upload/camp/101978/759078408j93oqFoqgGx7yJq.jpg"
+   ]
+  },
+  "nv-1535140770": {
+   "gc": "100499",
+   "name": "반달곰이 살던 숲",
+   "intro": "숲과 나무가 울창하고 재미있는 제험시설이 많은 반달숲",
+   "feature": "",
+   "type": "일반야영장",
+   "addr": "경기도 화성시 정남면 정송길23번길 18",
+   "km": 25.2,
+   "tel": "",
+   "home": "https://halfmooncamp.modoo.at/",
+   "book": "https://halfmooncamp.modoo.at/",
+   "season": "",
+   "days": "",
+   "floor": {
+    "데크": 92
+   },
+   "sbrs": [],
+   "pet": "",
+   "fire": "",
+   "img": "https://gocamping.or.kr/upload/camp/100499/thumb/thumb_720_4221MVnqsm1pGiCHtfci1CKl.jpg",
+   "lat": 37.163556,
+   "lng": 126.957632,
+   "imgs": [
+    "https://gocamping.or.kr/upload/camp/100499/thumb/thumb_720_4221MVnqsm1pGiCHtfci1CKl.jpg",
+    "https://gocamping.or.kr/upload/camp/100499/41063iQvCoZwgWxsJmc6E00x.jpg",
+    "https://gocamping.or.kr/upload/camp/100499/4221MVnqsm1pGiCHtfci1CKl.jpg",
+    "https://gocamping.or.kr/upload/camp/100499/1107EA8rUfl2kMQLYWfsBHxj.jpg",
+    "https://gocamping.or.kr/upload/camp/100499/7225EUtNyPhG7uPeDp7yAR7K.jpg",
+    "https://gocamping.or.kr/upload/camp/100499/1013RuEGif6n6THrnx63CVQK.jpg",
+    "https://gocamping.or.kr/upload/camp/100499/52393BCaSaM3zqh2Gx4K2ddr.jpg",
+    "https://gocamping.or.kr/upload/camp/100499/7133PEQ0r1xTzr3ww5nQ06XO.jpg",
+    "https://gocamping.or.kr/upload/camp/100499/5237wCPr2LMc4TIf7Tmu9irB.jpg",
+    "https://gocamping.or.kr/upload/camp/100499/257047x7uD9cIIiF3lvsHO2a.jpg"
+   ]
   }
  },
  "nearby": [
