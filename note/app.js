@@ -143,22 +143,18 @@ function kindTags(d){const t=[];if(stayOk(d))t.push(`<i class="kt stay">🏕️ 
   if(farDog(d)){const s=dogState(d);t.push(`<i class="kt dog ${s}">🐶 ${s==="ok"?"반려견 OK":s==="no"?"반려견 불가":"반려견 ?"}</i>`)}
   if(!d.noji&&d.fire)t.push(`<i class="kt fire ${d.fire==="ok"?"ok":d.fire==="no"?"no":"check"}">🔥 ${d.fire==="ok"?"장작 OK":d.fire==="no"?"장작 불가":"장작 ?"}</i>`);
   return t.join("")}
-function card(d){
-  const badge=d.noji?`<span class="badge noji">🌿 노지</span>`:isPick(d)?`<span class="badge pickb">💚 지쏘 픽</span>`:"";
-  const flag=d.rv&&["bad","warn"].includes(d.rv.lv)?`<span class="flag ${d.rv.lv==="warn"?"warn":""}">${RVL[d.rv.lv][0]} ${RVL[d.rv.lv][1]}</span>`:"";
-  return `<article class="card"><div style="position:relative"><button class="ph" data-open="${d.id}" aria-label="${esc(d.n)} 자세히">${thumb(d,"f")}${badge}${flag}</button>
-  ${d.user?'<span class="mine">내가 추가</span>':""}<button class="heart" data-heart="${d.id}" aria-pressed="${saved.has(d.id)}" aria-label="${esc(d.n)} 찜">${heartSvg}</button>${d.user?"":`<button class="cmpbtn" type="button" data-cmp="${d.id}" aria-pressed="${cmp.has(d.id)}">${cmp.has(d.id)?"✓ 비교 담음":"＋ 비교"}</button>`}</div>
-  <button class="ct" data-open="${d.id}"><span class="row1"><b>${esc(d.n)}</b>${starTag(d)}</span>
-  <span class="l2">${(R[d.r]||["지역 미입력"])[0]} · ${dist(d)}</span><span class="kinds">${kindTags(d)}</span>${verdict(d)}
-  <span class="price"><b>${priceLbl(d)}</b> <small>${perLbl(d)}${d.sz?` · 📐 ${esc(d.sz)}`:""}</small></span></button></article>`;
-}
+function metaLine(d){const a=[dist(d)];const sz=(d.sz||"").match(/\d+(?:\.\d+)?\s*[x×]\s*\d+(?:\.\d+)?\s*m?/);if(sz)a.push(sz[0].replace(/\s/g,"").replace(/m?$/,"m"));
+  if(d.noji)a.push("노지");else if(d.fire==="ok")a.push("장작");if(!stayOk(d)&&dayOk(d))a.push("당일만");else if(dayOk(d)&&!d.noji)a.push("당일");return a.join(" · ")}
+function rowFlag(d){const al=alertsOf(d);if(al.length)return `<small class="rf no">${esc(al[0])}</small>`;
+  if(farDog(d)){const s=dogState(d);return `<small class="rf ${s}">${s==="ok"?"반려견 동반 가능":s==="no"?"반려견 동반 안 됨":"반려견 동반 확인 필요"}</small>`}return ""}
+function card(d){return `<button class="row" data-open="${d.id}"><span class="rph">${thumb(d,"m")}</span><span class="rm"><b>${esc(d.n)}${isPick(d)?' <i class="pk" aria-label="지쏘 픽">💚</i>':""}</b><small>${esc(metaLine(d))}</small>${rowFlag(d)}</span><span class="rr"><b>${priceLbl(d)}</b><small>${mine(d)?"내 ★ "+mine(d).star.toFixed(1):"★ "+expected(d).toFixed(1)}</small></span></button>`}
 function mini(d){return `<button class="mini" data-open="${d.id}"><span class="ph">${thumb(d,"m")}</span><b>${esc(d.n)}</b><small>${starTag(d,true)} · ${dist(d)}${d.near&&d.g.pet?` · 🐶 ${esc(d.g.pet)}`:""}${d.rv?` · ${RVL[d.rv.lv][0]}`:""}</small><span class="pr">${priceLbl(d)}<small style="font-weight:400">${perLbl(d)}</small></span></button>`}
 function emptyBox(t,s){return `<div class="empty"><b>${t}</b><span>${s}</span>${need.size||region!=="all"||q?'<button class="link" data-reset>조건 초기화</button>':""}</div>`}
 function renderCats(){
   const regs=view==="check"?[]:Object.keys(R).filter(k=>k==="all"||all().some(d=>d.r===k&&(view==="solo"?true:view==="saved"?saved.has(d.id):!d.solo)));
   if(!regs.includes(region))region="all";
   const el=document.getElementById("cats");el.innerHTML=regs.map(k=>`<button class="cat" role="tab" data-r="${k}" aria-selected="${region===k}"><i>${ic(k)}</i>${R[k][0]}</button>`).join("");el.hidden=view==="check";
-  const n=need.size;const fc=document.getElementById("fcount");fc.hidden=!n;fc.textContent=n;
+  const n=need.size+(region!=="all"?1:0);const fc=document.getElementById("fcount");fc.hidden=!n;fc.textContent=n;
 }
 const chip=([k,l])=>`<button class="qc" data-need="${k}" aria-pressed="${need.has(k)}">${NEED_ICO[k]?ic(NEED_ICO[k],"sm")+noEmoji(l):l}${need.has(k)?'<span class="qx" aria-hidden="true">✕</span>':""}</button>`;
 function quickRow(){return `<div class="quick bleed" role="group" aria-label="필터">${NEEDS.filter(n=>!["w11","fence","heat"].includes(n[0])).map(chip).join("")}${need.size>1?'<button class="qreset" data-reset>초기화</button>':""}</div>`}
@@ -174,22 +170,18 @@ function render(){
     document.querySelectorAll("[data-go]").forEach(b=>b.setAttribute("aria-current",b.dataset.go===view?"page":"false"));drawMap(r);return}
   if(view==="home"){
     h+=quickRow();
-    if(!q&&!need.size&&region==="all"){
-      h+=`<div class="bnwrap"><div class="banners" id="bn">${PICKS.filter(p=>byId(p.id)).map(p=>{const d=byId(p.id);return `<button class="bn" data-open="${d.id}">${thumb(d,"b")}<span class="k">${p.k}</span><b>${p.t}</b><small>${p.s}</small></button>`}).join("")}</div><span class="bnpage" id="bnpage">1 / ${PICKS.length}</span></div>`;
-    }
-    if(!need.size&&!q){const nearTop=r.filter(d=>mins(d)&&mins(d)<=40&&!(d.rv&&d.rv.lv==="bad")).sort((a,b)=>expected(b)-expected(a)).slice(0,10);
-      if(nearTop.length)h+=`<section class="sec"><div class="sh"><h2>📍 40분 안, 평점 높은 곳</h2><span>반려견 여부 상관없이 · ${nearTop.length}곳</span></div><div class="rail bleed">${nearTop.map(mini).join("")}</div></section>`;
-      const pk=r.filter(isPick);if(pk.length)h+=`<section class="sec"><div class="sh"><h2>💚 지쏘 픽</h2><span>상세에서 💚로 넣고 빼요</span></div><div class="rail bleed">${pk.map(mini).join("")}</div></section>`}
-    h+=`<section class="sec"><div class="sh"><h2>${region==="all"?"모든 캠핑장":R[region][0]} <small>${r.length}곳</small></h2>${r.length>1?sortCtl():""}</div>${r.length?`<div class="feed">${r.map(card).join("")}</div>`:emptyBox("조건에 맞는 곳이 없어요","조건을 하나 풀어보세요")}</section>`;
+    if(!q&&!need.size&&region==="all"){const top=r.filter(d=>stayOk(d)&&!alertsOf(d).length).sort((a,b)=>expected(b)-expected(a))[0];
+      if(top)h+=`<section class="tophero"><p class="hk">지금 가기 좋은 곳</p><button class="hcard" data-open="${top.id}"><span class="hph">${thumb(top,"h")}</span><span class="hb"><b>${esc(top.n)}</b><small>${esc(metaLine(top))}</small><span class="hp"><b>${priceLbl(top)}</b>${perLbl(top)} <em>★ ${expected(top).toFixed(1)}</em></span></span></button></section>`}
+    h+=`<section class="sec list"><div class="sh"><h2>${region==="all"?"모든 캠핑장":R[region][0]} <small>${r.length}곳</small></h2>${r.length>1?sortCtl():""}</div>${r.length?`<div class="rows">${r.map(card).join("")}</div>`:emptyBox("조건에 맞는 곳이 없어요","조건을 하나 풀어보세요")}</section>`;
     h+=`<section class="sec">${addBtn}</section><p class="note">거리는 호계효성아파트에서 평일 차로 걸리는 대략 시간이에요. 가격은 평일 1박 기준(예약 화면·공식 안내·후기에서 확인한 날짜를 상세에 적어뒀어요). 조건 칸을 눌러 직접 확인한 내용으로 고칠 수 있어요.</p>${creditNote()}`;
   }else if(view==="solo"){
     const pk=r.filter(isPick);
-    h+=quickRow()+(pk.length?`<section class="sec" style="margin-top:8px"><div class="sh"><h2>💚 지쏘 픽</h2><span>상세에서 💚로 넣고 빼요</span></div><div class="rail bleed">${pk.map(mini).join("")}</div></section>`:"")+`<section class="sec" style="margin-top:8px"><div class="sh"><h2>둘이서 가볍게 <small>${r.length}곳</small></h2>${r.length>1?sortCtl():""}</div><p class="hint" style="margin:-6px 0 12px">둘이서 가볍게 갈 수 있는 모든 곳 · 반려견과 갈 곳은 🐶 필터, 당일만은 ☀️ 필터</p>${r.length?`<div class="feed">${r.map(card).join("")}</div>`:emptyBox("조건에 맞는 곳이 없어요","조건을 하나 풀어보세요")}</section><section class="sec">${addBtn}</section>`;
+    h+=quickRow()+(pk.length?`<section class="sec" style="margin-top:8px"><div class="sh"><h2>💚 지쏘 픽</h2><span>상세에서 💚로 넣고 빼요</span></div><div class="rail bleed">${pk.map(mini).join("")}</div></section>`:"")+`<section class="sec" style="margin-top:8px"><div class="sh"><h2>둘이서 가볍게 <small>${r.length}곳</small></h2>${r.length>1?sortCtl():""}</div><p class="hint" style="margin:-6px 0 12px">둘이서 가볍게 갈 수 있는 모든 곳 · 반려견과 갈 곳은 🐶 필터, 당일만은 ☀️ 필터</p>${r.length?`<div class="rows">${r.map(card).join("")}</div>`:emptyBox("조건에 맞는 곳이 없어요","조건을 하나 풀어보세요")}</section><section class="sec">${addBtn}</section>`;
   }else if(view==="saved"){
-    h+=`<section class="sec" style="margin-top:16px"><div class="sh"><h2>찜한 캠핑장</h2><span>${r.length}곳</span></div>${r.length?`<div class="feed">${r.map(card).join("")}</div>`:emptyBox("아직 찜한 곳이 없어요","사진 오른쪽 위 하트를 눌러 모아보세요")}</section>`;
+    h+=`<section class="sec" style="margin-top:16px"><div class="sh"><h2>찜한 캠핑장</h2><span>${r.length}곳</span></div>${r.length?`<div class="rows">${r.map(card).join("")}</div>`:emptyBox("아직 찜한 곳이 없어요","사진 오른쪽 위 하트를 눌러 모아보세요")}</section>`;
   }else{
     h+=accountBox()+`<section class="sec"><div class="sh"><h2>예약 전 전화 체크리스트</h2><span>${checked.size} / ${CALLS.length}</span></div><div class="list">${CALLS.map((c,i)=>`<label class="li"><input type="checkbox" data-call="${i}" ${checked.has(i)?"checked":""}><span>${c}</span></label>`).join("")}</div></section>
-    <section class="sec"><div class="sh"><h2>내가 추가한 캠핑장</h2><span>${added.length}곳</span></div>${added.length?`<div class="feed">${added.map(a=>card({...a,user:true})).join("")}</div>`:""}<div style="margin-top:12px">${addBtn}</div></section>
+    <section class="sec"><div class="sh"><h2>내가 추가한 캠핑장</h2><span>${added.length}곳</span></div>${added.length?`<div class="rows">${added.map(a=>card({...a,user:true})).join("")}</div>`:""}<div style="margin-top:12px">${addBtn}</div></section>
     <section class="sec"><div class="sh"><h2>알아봤지만 안 되는 곳</h2><span>${DROP.length}곳</span></div><div class="list">${DROP.map(({n:a,why:b})=>`<div class="li drop"><b>${a}</b><span>${b}</span></div>`).join("")}</div></section>
     <section class="sec"><div class="sh"><h2>표시 설명</h2></div><div class="legend"><span>🚩 후기 주의 (관리·소음 문제 반복)</span><span>⚠️ 참고할 단점</span><span>💬 사소한 단점</span><span>👍 후기 깨끗</span></div></section>
     <p class="note">${syncNote()}</p>`;
@@ -289,7 +281,7 @@ function detail(id){
     <a class="go" href="${esc(book.u)}" target="_blank" rel="noopener">${book.t}</a></div>`,d.id,true);
 }
 function filterSheet(){
-  openSheet("필터",`<div class="fs"><h4>꼭 필요한 것</h4><div class="opts">${NEEDS.map(chip).join("")}</div>${need.size?'<button class="link" data-reset style="margin-top:6px;padding-left:0">필터 모두 풀기</button>':""}</div>
+  openSheet("필터",`<div class="fs"><h4>지역</h4><div class="opts">${Object.keys(R).map(k=>`<button class="qc" data-r="${k}" aria-pressed="${region===k}">${R[k][0]}</button>`).join("")}</div><h4>꼭 필요한 것</h4><div class="opts">${NEEDS.map(chip).join("")}</div>${need.size?'<button class="link" data-reset style="margin-top:6px;padding-left:0">필터 모두 풀기</button>':""}</div>
   <div class="legend"><span>🚩 후기 주의</span><span>⚠️ 참고할 단점</span><span>💬 사소한 단점</span><span>👍 후기 깨끗</span></div>
   <button class="apply" data-close>${pool().length}곳 보기</button>`);
 }
@@ -338,7 +330,7 @@ document.addEventListener("click",e=>{
   if(t.dataset.heart){const id=t.dataset.heart;saved.has(id)?saved.delete(id):saved.add(id);persist("saved");t.setAttribute("aria-pressed",saved.has(id));const sn=document.getElementById("savedN");sn.hidden=!saved.size;sn.textContent=saved.size;if(view==="saved")render();return}
   if(t.dataset.open){detail(t.dataset.open);return}
   if(t.dataset.go){location.hash=t.dataset.go;return}
-  if(t.dataset.r){region=t.dataset.r;render();return}
+  if(t.dataset.r){region=t.dataset.r;render();if(t.closest("#sheet"))filterSheet();return}
   if(t.dataset.need){const k=t.dataset.need;need.has(k)?need.delete(k):need.add(k);const inSheet=t.closest("#sheet");render();if(inSheet)filterSheet();return}
   if(t.hasAttribute("data-sortmenu")){const m=t.nextElementSibling;const open=m.hidden;closeSortMenus();m.hidden=!open;t.setAttribute("aria-expanded",open);if(open)m.querySelector('[aria-checked="true"]').focus();return}
   if(t.dataset.sortset){sort=t.dataset.sortset;render();const b=document.querySelector("[data-sortmenu]");if(b)b.focus({preventScroll:true});return}
@@ -459,7 +451,7 @@ document.addEventListener("click",e=>{
 
 /* ---------- 시작: 데이터 받기 ---------- */
 (async()=>{
-  const V="20261210e";
+  const V="20261210g";
   try{
     const [c,__,_,p]=await Promise.all([fetch("camps.json?v="+V).then(r=>r.json()),fetch("naverphotos.json?v="+V).then(r=>r.ok?r.json():{}).catch(()=>({})).then(x=>{NPHOTO=(x&&x.items)||{}}),fetch("coords.json?v="+V).then(r=>r.ok?r.json():{}).catch(()=>({})).then(x=>{COORD=x||{}}),fetch("gocamping.json",{cache:"no-cache"}).then(r=>r.ok?r.json():{camps:{}}).catch(()=>({camps:{}}))]);
     R=Object.fromEntries(c.regions.map(x=>[x.k,[x.name,x.icon]]));D=c.camps;PICKS=c.picks;DROP=c.drop;CALLS=c.calls;DEFAULT_PICKS=c.defaultPicks||[];GC={camps:{},nearby:[],...p};NEAR=(GC.nearby||[]).map(nearCamp);

@@ -1,20 +1,20 @@
 :root{
-  --bg:#f2f3f1; --app:#ffffff; --fg:#17201b; --sub:#5d6862; --faint:#8b958f; --line:#e6e9e6; --fill:#f3f5f3;
-  --brand:#1f7a5a; --brand-ink:#ffffff; --brand-soft:#e4f2ec; --ember:#e0671f; --ember-soft:#fdeee3;
-  --ok:#1f7a5a; --ok-soft:#e4f2ec; --warn:#a36a00; --warn-soft:#fbf1dc; --no:#c2413a; --no-soft:#fbe7e5;
-  --glass:rgba(255,255,255,.82); --scrim:rgba(10,16,13,.45); --shadow:0 6px 24px rgba(15,30,22,.10);
+  --bg:#f2f4f6; --app:#ffffff; --fg:#191f28; --sub:#6b7684; --faint:#8b95a1; --line:#e5e8eb; --fill:#f2f4f6;
+  --brand:#265f4d; --brand-ink:#ffffff; --brand-soft:#e8f5ee; --ember:#d9730d; --ember-soft:#fff3e0;
+  --ok:#2e8a64; --ok-soft:#e8f5ee; --warn:#8f5f00; --warn-soft:#fff6e0; --no:#d2383e; --no-soft:#fdecec;
+  --glass:rgba(242,244,246,.88); --scrim:rgba(0,0,0,.2); --shadow:0 2px 12px rgba(0,0,0,.06);
   --font:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,system-ui,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;
 }
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
-  --bg:#0b0f0d; --app:#121815; --fg:#eef2ef; --sub:#a8b3ad; --faint:#7d8882; --line:#25302b; --fill:#1b2420;
-  --brand:#5cc59a; --brand-ink:#0b1712; --brand-soft:#173126; --ember:#f39a5c; --ember-soft:#352214;
-  --ok:#6fd3a6; --ok-soft:#173126; --warn:#e8bb5c; --warn-soft:#33280f; --no:#f08a82; --no-soft:#3a1d1b;
-  --glass:rgba(18,24,21,.82); --scrim:rgba(0,0,0,.6); --shadow:0 6px 24px rgba(0,0,0,.4); color-scheme:dark}}
+  --bg:#101215; --app:#1b1e23; --fg:#eceef1; --sub:#9aa3ae; --faint:#7b848f; --line:#2a2e35; --fill:#22262c;
+  --brand:#5bbe97; --brand-ink:#0b2219; --brand-soft:#1b3329; --ember:#f39a5c; --ember-soft:#352214;
+  --ok:#5bbe97; --ok-soft:#1b3329; --warn:#e8bb5c; --warn-soft:#33280f; --no:#ff6b6b; --no-soft:#3a1d1d;
+  --glass:rgba(16,18,21,.88); --scrim:rgba(0,0,0,.5); --shadow:0 2px 12px rgba(0,0,0,.4); color-scheme:dark}}
 :root[data-theme="dark"]{
-  --bg:#0b0f0d; --app:#121815; --fg:#eef2ef; --sub:#a8b3ad; --faint:#7d8882; --line:#25302b; --fill:#1b2420;
-  --brand:#5cc59a; --brand-ink:#0b1712; --brand-soft:#173126; --ember:#f39a5c; --ember-soft:#352214;
-  --ok:#6fd3a6; --ok-soft:#173126; --warn:#e8bb5c; --warn-soft:#33280f; --no:#f08a82; --no-soft:#3a1d1b;
-  --glass:rgba(18,24,21,.82); --scrim:rgba(0,0,0,.6); --shadow:0 6px 24px rgba(0,0,0,.4); color-scheme:dark}
+  --bg:#101215; --app:#1b1e23; --fg:#eceef1; --sub:#9aa3ae; --faint:#7b848f; --line:#2a2e35; --fill:#22262c;
+  --brand:#5bbe97; --brand-ink:#0b2219; --brand-soft:#1b3329; --ember:#f39a5c; --ember-soft:#352214;
+  --ok:#5bbe97; --ok-soft:#1b3329; --warn:#e8bb5c; --warn-soft:#33280f; --no:#ff6b6b; --no-soft:#3a1d1d;
+  --glass:rgba(16,18,21,.88); --scrim:rgba(0,0,0,.5); --shadow:0 2px 12px rgba(0,0,0,.4); color-scheme:dark}
 *{box-sizing:border-box}
 body{background:var(--bg);color:var(--fg);font-family:var(--font);font-size:15px;line-height:1.5;letter-spacing:-.01em;-webkit-font-smoothing:antialiased;font-feature-settings:"ss06"}
 body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--glass);z-index:30}
@@ -448,3 +448,47 @@ button.ctile:active{transform:scale(.98)}
 .kt.ok{background:var(--ok-soft);color:var(--ok)}
 .kt.no{background:var(--no-soft);color:var(--no)}
 .kt.check{background:var(--fill);color:var(--sub)}
+
+/* ---------- 토스식 정리 (12/10) ---------- */
+.who{display:none}
+.search{border:0;box-shadow:none;border-radius:12px;background:var(--app)}
+.cats{display:none}
+.top{padding-bottom:4px}
+.quick{padding-block:10px 4px}
+.qc{border:0;background:var(--app);font-size:14px;font-weight:600;color:var(--sub);padding:8px 12px}
+.qc[aria-pressed="true"]{background:var(--fg);color:var(--app);border-color:var(--fg)}
+.qc .ic3.sm{width:18px;height:18px}
+.tophero{margin-top:12px}
+.hk{margin:0 4px 8px;font-size:15px;font-weight:600;color:var(--sub)}
+.hcard{display:block;width:100%;border:0;padding:0;text-align:left;background:var(--app);border-radius:20px;overflow:hidden;color:inherit}
+.hph{display:block;position:relative;aspect-ratio:16/9;background:var(--fill)}
+.hph img,.hph svg{width:100%;height:100%;object-fit:cover;display:block}
+.hph .credit{position:absolute;right:8px;bottom:8px;font-size:10px;color:#fff;background:rgba(0,0,0,.35);padding:2px 6px;border-radius:6px}
+.hb{display:grid;gap:2px;padding:16px 20px 18px}
+.hb>b{font-size:20px;letter-spacing:-.02em}
+.hb small{font-size:15px;color:var(--sub)}
+.hp{margin-top:6px;font-size:14px;color:var(--sub)}
+.hp b{font-size:20px;color:var(--fg);font-variant-numeric:tabular-nums}
+.hp em{font-style:normal;color:var(--brand);font-weight:700;margin-left:6px}
+.sec.list{background:var(--app);border-radius:20px;padding:20px 16px 8px;margin-top:12px}
+.sec.list .sh{padding:0 4px}
+.rows{display:flex;flex-direction:column}
+.row{display:flex;align-items:center;gap:14px;width:100%;border:0;background:none;text-align:left;padding:12px 4px;color:inherit;border-radius:12px;min-height:76px}
+.row+.row{border-top:1px solid var(--line);border-radius:0}
+.row:active{background:var(--fill)}
+.rph{flex:none;width:56px;height:56px;border-radius:14px;overflow:hidden;background:var(--fill);position:relative}
+.rph img,.rph svg{width:100%;height:100%;object-fit:cover;display:block}
+.rph .credit{display:none}
+.rm{flex:1;min-width:0;display:grid;gap:1px}
+.rm b{font-size:16px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rm b .pk{font-style:normal;font-size:12px}
+.rm small{font-size:14px;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rm .rf{font-size:13px;font-weight:600}
+.rf.ok{color:var(--ok)}.rf.no{color:var(--no)}.rf.check{color:var(--warn)}
+.rr{flex:none;display:grid;justify-items:end;gap:2px}
+.rr b{font-size:16px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+.rr small{font-size:13px;color:var(--brand);font-weight:600}
+.sec:not(.list) .rows{background:var(--app);border-radius:20px;padding:4px 16px}
+.maptoggle{background:var(--fg);box-shadow:0 4px 16px rgba(0,0,0,.18)}
+#sheet .qc{background:var(--fill)}
+#sheet .qc[aria-pressed="true"]{background:var(--fg);color:var(--app)}
