@@ -456,7 +456,7 @@ document.addEventListener("click",e=>{
 
 /* ---------- 시작: 데이터 받기 ---------- */
 (async()=>{
-  const V="20261210k";
+  const V="20261210l";
   try{
     const [c,__,_,p]=await Promise.all([fetch("camps.json?v="+V).then(r=>r.json()),fetch("naverphotos.json?v="+V).then(r=>r.ok?r.json():{}).catch(()=>({})).then(x=>{NPHOTO=(x&&x.items)||{}}),fetch("coords.json?v="+V).then(r=>r.ok?r.json():{}).catch(()=>({})).then(x=>{COORD=x||{}}),fetch("gocamping.json",{cache:"no-cache"}).then(r=>r.ok?r.json():{camps:{}}).catch(()=>({camps:{}}))]);
     R=Object.fromEntries(c.regions.map(x=>[x.k,[x.name,x.icon]]));D=c.camps;PICKS=c.picks;DROP=c.drop;CALLS=c.calls;DEFAULT_PICKS=c.defaultPicks||[];GC={camps:{},nearby:[],...p};NEAR=(GC.nearby||[]).map(nearCamp);
@@ -543,7 +543,7 @@ function spotsBox(d){
   const sp=d.spots||[];if(!sp.length)return "";
   const good=sp.filter(x=>!x.avoid),bad=sp.filter(x=>x.avoid);
   const li=x=>`<li><b class="spt${x.avoid?" bad":""}">${esc(x.s)}</b><span>${esc(x.why)}</span></li>`;
-  return `<section class="spots"><b>명당 추천</b>${good.length?`<ul>${good.map(li).join("")}</ul>`:""}${bad.length?`<p class="spbad">피할 자리</p><ul>${bad.map(li).join("")}</ul>`:""}${(d.spotSrc||[]).length?`<small>출처: 네이버 블로그 ${d.spotSrc.map((u,i)=>`<a href="${esc(u)}" target="_blank" rel="noopener">${i+1}</a>`).join(" · ")}</small>`:""}</section>`;
+  return `<section class="spots"><b>명당 추천</b>${good.length?`<ul>${good.map(li).join("")}</ul>`:""}${bad.length?`<p class="spbad">피할 자리</p><ul>${bad.map(li).join("")}</ul>`:""}${(d.spotSrc||[]).length?`<small>출처: 네이버 블로그 ${[].concat(d.spotSrc||[]).map((u,i)=>`<a href="${esc(u)}" target="_blank" rel="noopener">${i+1}</a>`).join(" · ")}</small>`:""}</section>`;
 }
 
 /* 네이버 블로그 후기 요약 (camps.json의 brv) */
