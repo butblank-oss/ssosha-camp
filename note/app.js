@@ -615,12 +615,38 @@ function dayBox(d){const ds=d.day||[];if(!ds.length)return "";
 /* 지쏘 픽: 상세의 💚 버튼으로 넣고 빼요 (처음엔 camps.json의 defaultPicks) */
 const isPick=d=>(picks||new Set(DEFAULT_PICKS)).has(d.id);
 /* ---------- 조건 직접 고치기 ---------- */
+/* 항목별로 확인한 값을 바로 고르는 칩: [보이는 글자, 저장할 값, 상태] */
+const EPRESET={
+  w:[["600W","600W","ok"],["1kW","1000W (1kW)","ok"],["1.1kW","1100W","ok"],["1.5kW 이상","1500W 이상","ok"],["전기 없음","전기 없음","no"]],
+  fire:[["화로대 OK","화로대 사용 가능","ok"],["장작 반입 OK","장작 가져가도 돼요","ok"],["장작은 현장 구매만","장작은 캠핑장에서 사야 해요","ok"],["숯만 가능","숯만 가능 (장작 불멍 금지)","no"],["불 금지","화기 금지","no"]],
+  sz:[["5×5m","5×5m","ok"],["6×6m","6×6m","ok"],["7×7m","7×7m","ok"],["8×8m","8×8m","ok"],["10×10m 이상","10×10m 이상","ok"]],
+  mt:[["22시~07시","22:00 ~ 다음날 07:00","ok"],["22시~08시","22:00 ~ 다음날 08:00","ok"],["23시~07시","23:00 ~ 다음날 07:00","ok"],["23시~08시","23:00 ~ 다음날 08:00","ok"]],
+  auto:[["차 옆 주차","차를 사이트 옆에","ok"],["일부 사이트만","일부 사이트만 차 옆 주차","check"],["주차장에서 걸어서","주차장에서 걸어서 이동","no"]],
+  fence:[["펜스 있음","펜스 있어요","ok"],["일부 사이트만","일부 사이트만 펜스","check"],["펜스 없음","펜스 없어요","no"]],
+  heat:[["등유난로 대여","등유난로 대여","ok"],["전기난로 대여","전기난로 대여","ok"],["대여 없음","난로 대여 없음","no"]],
+  day:[["당일 OK","당일(캠프닉) 이용 가능","ok"],["1박 결제 후 당일","1박으로 결제하고 당일만 써요","ok"],["당일 안 됨","당일 이용 안 돼요","no"]],
+  dog2:[["2마리 OK","2마리 동반 OK","ok"],["소형견만","소형견만 가능","ok"],["1마리만","1마리만 가능","no"],["반려견 불가","반려견 동반 불가","no"]],
+  dog:[["반려견 OK","반려견 동반 OK","ok"],["반려견 불가","반려견 동반 불가","no"]],
+  cook:[["버너 OK","버너 취사 가능","ok"],["취사 금지","취사 금지","no"]],
+  tarp:[["타프 OK","타프 칠 수 있어요","ok"],["그늘막만","그늘막만 가능","check"],["텐트·타프 금지","텐트·타프 금지","no"]],
+  toilet:[["화장실 가까움","화장실 가까워요","ok"],["조금 걸어요","화장실까지 조금 걸어요","check"],["화장실 없음","화장실 없어요","no"]],
+  park:[["바로 앞 주차","바로 앞에 주차","ok"],["조금 걸어요","주차하고 조금 걸어요","check"],["주차 어려움","주차가 어려워요","no"]],
+};
+const ECUR={w:d=>d.w,fire:d=>d.fireT,sz:d=>d.sz,mt:d=>d.mt,auto:d=>d.autoT,fence:d=>d.fenceT,heat:d=>d.heat&&d.heat.t,day:d=>d.dayT,dog2:d=>d.dogT};
+const EHINT={w:"예: 1100W (12/11 전화) · 숫자에 W를 붙이면 전기 계산에 반영돼요",sz:"예: 데크 6×8m",mt:"예: 22:00 ~ 다음날 08:00"};
 function editCond(id,k,label){const d=all().find(x=>x.id===id);if(!d)return;const cur=(edits[id]||{})[k]||{};
+  const now=(ECUR[k]&&ECUR[k](d))||"";const pre=EPRESET[k]||[];
   const opt=(v,l)=>`<label class="eopt ${v}"><input type="radio" name="est" value="${v}" ${cur.st===v?"checked":""}><span>${l}</span></label>`;
   openSheet(`${label} 고치기`,`<form class="eform" data-esave="${id}" data-ek="${k}"><p class="hint" style="margin:0 0 12px">${esc(d.n)} · 전화나 현장에서 확인한 대로 바꿔요. 평점·비교·필터에 바로 반영돼요.</p>
+    ${now?`<p class="enow">지금 정보 <b>${esc(String(now))}</b></p>`:""}
+    ${pre.length?`<p class="elabel" style="margin:0 0 8px">확인한 값 고르기</p><div class="echips" role="group" aria-label="${esc(label)} 값">${pre.map(([l,t,s])=>`<button type="button" class="echip" data-et="${esc(t)}" data-est="${s}" aria-pressed="${cur.t===t}">${esc(l)}</button>`).join("")}</div>`:""}
     <div class="eopts">${opt("ok","✅ 확인됨")}${opt("check","❓ 물어보기")}${opt("no","❌ 안 됨")}</div>
-    <label class="elabel">한 줄 메모 <small>(비워두면 원래 설명 유지)</small><input name="et" maxlength="80" value="${esc(cur.t||"")}" placeholder="예: 텐트 옆 주차 OK (11/12 전화)"></label>
+    <label class="elabel">${pre.length?"직접 쓰기":"한 줄 메모"} <small>(비워두면 원래 설명 유지)</small><input name="et" maxlength="80" value="${esc(cur.t||"")}" placeholder="${esc(EHINT[k]||"예: 텐트 옆 주차 OK (11/12 전화)")}"></label>
     <div class="ebtns">${edits[id]&&edits[id][k]?`<button type="button" class="sbtn ghost" data-ereset="${id}" data-ek="${k}">원래대로</button>`:""}<button type="submit" class="sbtn">저장</button></div></form>`)}
+document.addEventListener("click",e=>{const c=e.target.closest(".echip");if(!c)return;const f=c.closest("form");
+  f.et.value=c.dataset.et;const r=f.querySelector(`input[name="est"][value="${c.dataset.est}"]`);if(r)r.checked=true;
+  f.querySelectorAll(".echip").forEach(b=>b.setAttribute("aria-pressed",b===c))});
+document.addEventListener("input",e=>{if(e.target.name==="et"&&e.target.closest(".eform"))e.target.closest(".eform").querySelectorAll(".echip").forEach(b=>b.setAttribute("aria-pressed",b.dataset.et===e.target.value))});
 document.addEventListener("click",e=>{const t=e.target.closest("[data-econd],[data-ereset]");if(!t)return;
   if(t.dataset.econd){editCond(t.dataset.econd,t.dataset.ek,t.dataset.el);return}
   const id=t.dataset.ereset,k=t.dataset.ek;if(edits[id]){delete edits[id][k];if(!Object.keys(edits[id]).length)delete edits[id]}commit();render();detail(id);toast("원래 정보로 되돌렸어요")});

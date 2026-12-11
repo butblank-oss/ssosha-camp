@@ -546,3 +546,10 @@ ul.plain{margin:0;padding-left:18px;display:grid;gap:6px;font-size:15px;color:va
 .logo .mark{width:28px;height:28px;flex:none}
 .logo b{font-size:20px;font-weight:700;letter-spacing:-.03em;color:var(--fg)}
 .fbtn{border:0!important;background:var(--fill)!important;border-radius:10px!important}
+/* 고치기: 확인한 값 칩 */
+.enow{margin:0 0 12px;font-size:13px;color:var(--sub)}
+.enow b{color:var(--fg);font-weight:700}
+.echips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.echip{font:inherit;font-size:14px;font-weight:600;min-height:40px;padding:8px 14px;border:1px solid var(--line);border-radius:999px;background:var(--app);color:var(--fg);cursor:pointer}
+.echip[aria-pressed="true"]{border-color:var(--brand);background:var(--brand);color:#fff}
+.echip:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
