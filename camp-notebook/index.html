@@ -128,7 +128,7 @@ textarea{width:100%;font:inherit;font-size:16px;border:1px solid var(--line);bor
 <li>캠핏에 올라온 존 배치·사이트 크기·반려 가능 존과 지난 후기 조사를 기준으로 골랐어요. 네이버 블로그는 이번에 열 수 없어서 반영하지 못했어요.</li>
 <li>기준: 때찌가 다른 개를 덜 보는 끝자리 → 화장실·개수대 거리 → 조용함 → 넓이·차 옆 주차</li>
 </ul>
-<p class="note">조사일 2026-12-10 (존별 정보·반려견 규정은 2026-12-11 캠핏 캠핑존 화면) · 출처: 캠핏 캠핑장 정보, 각 시·도시공사 안내, 한국관광공사 고캠핑. 예약 전 운영 정책을 꼭 다시 확인하세요.</p>
+<p class="note">조사일 2026-12-10 (존별 정보·반려견 규정은 2026-12-11 캠핏 캠핑존 화면, 방문객은 캠핑장 운영 정책) · 출처: 캠핏 캠핑장 정보, 각 시·도시공사 안내, 한국관광공사 고캠핑. 예약 전 운영 정책을 꼭 다시 확인하세요.</p>
 </footer>
 <script src="zones.js"></script>
 <script>
@@ -136,7 +136,7 @@ textarea{width:100%;font:inherit;font-size:16px;border:1px solid var(--line);bor
    tab: dog 반려견과 1박 / far 주말 원정 / pub 공공. 근거리(near)는 min ≤ 40 으로 자동.
    p: 평일 1박 기준가(원). heat: 텐트 안 등유난로 ok/check/no. fire: 장작 불멍 ok/check/no. dog: ok/check/no */
 const D=[
-{n:"용인 에버오토캠핑장",tab:["dog"],a:"경기 용인시 처인구 포곡읍",min:45,km:40,p:40000,ps:"E존 40,000 · A·D존 50,000 · H존 60,000",size:"9×9m (F노타프 9×6m, H 8×9m)",floor:"파쇄석",dog:"ok",dogT:"A·D·E·F·H존만, 10kg 미만",mm:"23:00~07:00",fire:"ok",fireT:"개인 화로대 OK",heat:"ok",heatT:"12월에 직접 다녀오신 곳 (재확인 권장)",w:"600W",open:"매월 오픈 · 다음 시즌 2027.01.10 10:00",url:"https://camfit.co.kr/camp/666659e213820a001eb3d18c",tel:"0507-0265-8662",
+{n:"용인 에버오토캠핑장",tab:["dog"],a:"경기 용인시 처인구 포곡읍",min:45,km:40,p:40000,ps:"E존 40,000 · A·D존 50,000 · H존 60,000",size:"9×9m (F노타프 9×6m, H 8×9m)",floor:"파쇄석",dog:"ok",dogT:"A·D·E·F·H존만, 10kg 이하 2마리(1마리 포함, 추가 1박 10,000)",mm:"23:00~07:00",fire:"ok",fireT:"개인 화로대 OK",heat:"ok",heatT:"12월에 직접 다녀오신 곳 (재확인 권장)",w:"600W",open:"매월 오픈 · 다음 시즌 2027.01.10 10:00",url:"https://camfit.co.kr/camp/666659e213820a001eb3d18c",tel:"0507-0265-8662",
  spot:[["E04","E존은 다른 존과 떨어진 '아늑존'이고, 그중 끝자리라 타견 동선이 가장 멀어요"],["E03","E04 다음으로 동선이 적고 가격도 E존 4만 원"],["H01","H존 첫 자리라 한쪽만 이웃이 있어요 (8×9m)"]],avoid:"D02: 산책로·통로 쪽이라 강아지가 자주 지나가요",
  warn:"장박 텐트가 많아요 · 도로·헬기 소음 후기",rv:"후기 많고 관리 깔끔 · 차량·헬기 소음 언급"},
 {n:"여주 캠퍼디",tab:["dog","far"],a:"경기 여주시 북내면 여강로 375",min:70,km:75,p:70000,ps:"반려동물 동반존 70,000 · 타프존 50,000",size:"반려존 12×9m · 타프존 8×8m",floor:"파쇄석",dog:"ok",dogT:"반려동물 동반존(개별 울타리)만, 9.9kg 이하 2마리 · 추가 1마리 10,000",mm:"22:30~07:00",fire:"ok",fireT:"텐트 안 화로만 금지",heat:"check",heatT:"금지 목록엔 화목난로·LPG만 있어요 (등유는 전화 확인)",w:"600~700W",open:"오픈일 미정 (캠핏 확인)",url:"https://camfit.co.kr/camp/67bfc6c20b592d001df7fc83",
@@ -210,7 +210,7 @@ const bothOk=g=>g&&g[2]>=DOGS.length&&(typeof g[0]!=="number"||g[0]>=Math.max(..
 function zonesHtml(d){
  const c=ZONES[d.n];if(!c)return "";
  const groups=[];
- for(const z of c.z){const k=JSON.stringify(z.slice(1));const g=groups.find(x=>x.k===k);g?g.n.push(z[0]):groups.push({k,n:[z[0]],z});}
+ for(const z of c.z){const k=JSON.stringify([...z.slice(1,10),[...(z[10]||[])].sort()]);const g=groups.find(x=>x.k===k);g?g.n.push(z[0]):groups.push({k,n:[z[0]],z});}
  const ok=c.z.filter(z=>bothOk(z[9])).length, dg=c.z.filter(z=>z[9]).length;
  const li=groups.map(({n,z})=>{const g=z[9];
   const dog=g?`최대 ${typeof g[0]==="number"?g[0]+"kg":g[0]} · 기본 포함 ${g[1]}마리 · 최대 ${g[2]}마리${g[3]?` · 추가 ${g[3]}`:""}${g[4]?` · 불가 견종: ${g[4]}`:""}`:"동반 안내 없음";
@@ -222,6 +222,7 @@ function zonesHtml(d){
   ${z[10]&&z[10].length?`<p><span class="zk">대여</span>${esc(z[10].join(" · "))}</p>`:""}</li>`}).join("");
  return `<details><summary>존별 정보 (캠핏 ${c.z.length}개)</summary>
  <p class="zsum">때찌·때꾸 둘 다 갈 수 있는 존 <b>${ok}</b>개 · 반려견 받는 존 ${dg}개</p>
+ <p class="zsum"><span class="zk">방문객</span>${c.g?`<span class="${c.g.guest==="가능"?"ok":"no"}">${esc(c.g.guest)}</span>${c.g.guestFee?` · ${esc(c.g.guestFee)}`:""}${c.g.guestTime?` · ${esc(c.g.guestTime)}`:""}${c.g.note?` · ${esc(c.g.note)}`:""}`:'<span class="chk">운영 정책에 안내 없음</span>'}</p>
  <ul class="zl">${li}</ul></details>`}
 
 function card(d){
