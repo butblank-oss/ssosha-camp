@@ -13,7 +13,7 @@ let R={},D=[],PICKS=[],DROP=[],CALLS=[],GC={camps:{}},NEAR=[];
 const byId=id=>D.find(d=>d.id===id);
 const stayOk=d=>!d.noji&&d.stay!==false;
 const dayOk=d=>d.noji||(d.daySt?d.daySt==="ok":(d.day||[]).length>0);
-const NEEDS=[["stay","🏕️ 1박 가능",stayOk],["day","☀️ 당일 가능",dayOk],["noji","🌿 무료·노지",d=>!!d.noji],["m40","📍 40분 이내",d=>mins(d)&&mins(d)<=40],["h1","🚗 1시간 이내",d=>mins(d)&&mins(d)<=60],["dogday","🐶 반려견 OK",d=>dogOk(d)],["fire","🔥 장작 OK",d=>d.fire==="ok"],["clean","👍 후기 주의 빼기",d=>!d.rv||!["bad","warn"].includes(d.rv.lv)],["heat","🌡️ 난로 대여",d=>d.heat&&d.heat.st==="ok"],["w11","⚡ 1100W 이상",d=>d.w11],["fence","🐾 펜스",d=>d.fence]];
+const NEEDS=[["stay","🏕️ 1박 가능",stayOk],["day","☀️ 당일 가능",dayOk],["noji","🌿 무료·노지",d=>!!d.noji],["m40","📍 40분 이내",d=>mins(d)&&mins(d)<=40],["h1","🚗 1시간 이내",d=>mins(d)&&mins(d)<=60],["dogday","🐶 반려견 OK",d=>dogOk(d)],["fire","🔥 장작 OK",d=>d.fire==="ok"],["clean","👍 후기 주의 빼기",d=>!d.rv||!["bad","warn"].includes(d.rv.lv)],["heat","🌡️ 난로 대여",d=>d.heat&&d.heat.st==="ok"],["w11","⚡ 1100W 이상",d=>d.w11],["fence","🐾 펜스",d=>d.fence],["open","📅 이번 달 운영",d=>!seasonOff(d)]];
 const RVL={bad:["🚩","후기 주의"],warn:["⚠️","참고할 단점"],mild:["💬","사소한 단점"],ok:["👍","후기 깨끗"]};
 const CREDIT="사진: 고캠핑(한국관광공사)";const NCREDIT="사진: 네이버(캠핑장 제공)";let NPHOTO={};
 function photoOf(d){const g=gco(d);if(g&&g.img)return {img:g.img,credit:CREDIT};const n=NPHOTO[d.id];if(n&&n.imgs&&n.imgs.length)return {img:n.imgs[0],credit:NCREDIT};return null}
@@ -116,7 +116,10 @@ function pool(){
 }
 function summary(d){if(d.noji){const t=d.nj||{};return [d.p?"🌿 저렴한 노지":"🌿 무료 노지",t.cook?({ok:"🍳 버너 취사 가능",no:"🚫 취사 금지",check:"🍳 취사 문의"})[t.cook.st]:"",t.toilet?"🚻 화장실":"",t.dog&&t.dog.st==="ok"?"🐶 반려견 가능":""].filter(Boolean).join(" · ")}return (d.solo||view==="solo")?[(d.day||[]).length?"☀️ 당일 가능":"",dogOk(d)?"🐶 반려견 가능":"",d.fire==="ok"?"🔥 불멍 가능":d.fire==="no"?"🚫 장작 안 됨":"🔥 불멍 문의",d.auto?"🚗 오토":"🚶 차 옆 주차 아님"].filter(Boolean).join(" · "):[d.dogT?`🐶 ${d.dogT}`:"",d.fire==="ok"?"🔥 불멍":d.fire==="no"?"🚫 장작 안 됨":"🔥 문의",d.fence?"🐾 펜스":""].filter(Boolean).join(" · ")}
 /* ---------- 지금 주의 · 한 줄 결론 ---------- */
-function alertsOf(d){const now=new Date();const md=`${String(now.getMonth()+1).padStart(2,"0")}-${String(now.getDate()).padStart(2,"0")}`;const ymd=now.toISOString().slice(0,10);
+/* 운영 기간: camps.json의 season {open:[운영하는 달], off:"동계 운영 안 함", t:"4~11월 운영"}. 이번 달이 빠져 있으면 휴장 표시 */
+function seasonOff(d){const o=d.season&&d.season.open;if(!o)return "";const m=new Date().getMonth()+1;return o.includes(m)?"":`❄️ ${d.season.off||m+"월 휴장"} · ${d.season.t}`}
+function alertsOf(d){const so=seasonOff(d);return (so?[so]:[]).concat(alertsOf0(d))}
+function alertsOf0(d){const now=new Date();const md=`${String(now.getMonth()+1).padStart(2,"0")}-${String(now.getDate()).padStart(2,"0")}`;const ymd=now.toISOString().slice(0,10);
   return (d.alert||[]).filter(a=>a.from&&a.to?(a.from<=a.to?md>=a.from&&md<=a.to:md>=a.from||md<=a.to):a.until?ymd<=a.until:true).map(a=>a.t)}
 const shortWon=p=>p<10000?`${p.toLocaleString("ko-KR")}원`:p%10000===0?`${p/10000}만`:`${(p/10000).toFixed(1).replace(/\.0$/,"")}만`;
 const farDog=d=>mins(d)>40;
@@ -465,7 +468,7 @@ document.addEventListener("click",e=>{
 
 /* ---------- 시작: 데이터 받기 ---------- */
 (async()=>{
-  const V="20261211k";
+  const V="20261211l";
   try{
     const [c,__,_,p]=await Promise.all([fetch("camps.json?v="+V).then(r=>r.json()),fetch("naverphotos.json?v="+V).then(r=>r.ok?r.json():{}).catch(()=>({})).then(x=>{NPHOTO=(x&&x.items)||{}}),fetch("coords.json?v="+V).then(r=>r.ok?r.json():{}).catch(()=>({})).then(x=>{COORD=x||{}}),fetch("gocamping.json",{cache:"no-cache"}).then(r=>r.ok?r.json():{camps:{}}).catch(()=>({camps:{}}))]);
     R=Object.fromEntries(c.regions.map(x=>[x.k,[x.name,x.icon]]));D=c.camps;PICKS=c.picks;DROP=c.drop;CALLS=c.calls;DEFAULT_PICKS=c.defaultPicks||[];GC={camps:{},nearby:[],...p};NEAR=(GC.nearby||[]).map(nearCamp);
