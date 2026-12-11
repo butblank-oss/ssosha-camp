@@ -210,9 +210,11 @@ function closeSheet(){sheet.classList.remove("on");scrim.classList.remove("on");
   setTimeout(()=>{if(!sheet.classList.contains("on"))sheet.hidden=true},430);if(lastFocus)lastFocus.focus({preventScroll:true})}
 const STW_T={ok:"가능",check:"확인 필요",no:"안 됨"};
 /* 인원: camps.json의 ppl {base,max,add,guest,guestT}. 내가 고친 값(pplT)이 있으면 그걸 먼저 보여줘요 */
+const guestSt=d=>d.guestSt||((d.ppl||{}).guest)||"check";
+const guestText=d=>d.guestT||((d.ppl||{}).guestT)||({ok:"방문객 가능",no:"방문객 금지"}[(d.ppl||{}).guest]||"방문객 확인 필요");
 function pplText(d){if(d.pplT)return d.pplT;const p=d.ppl||{};return [p.base?`기준 ${String(p.base).replace(/^기준\s*/,"")}`:"",p.max||"",p.add||""].filter(Boolean).join(" · ")}
 function cond(icon,label,state,text,ek,d){const m=d&&d.mine&&d.mine[ek];const st=state==="ok"?"ok":state==="no"?"no":"check";
-  const word=["sz","mt","ppl"].includes(ek)?(st==="check"?"확인 필요":""):STW_T[st];
+  const word=ek==="ppl"?{ok:"방문객 OK",no:"방문객 금지",check:"방문객 ?"}[st]:["sz","mt"].includes(ek)?(st==="check"?"확인 필요":""):STW_T[st];
   const inner=`<i class="ci" aria-hidden="true">${ICO[icon]?ic(ICO[icon]):icon}</i><span class="cl"><b>${label}${m?' <em class="minetag">내가 확인</em>':""}</b><small>${esc(text)}</small></span>${word?`<span class="cs ${st}">${word}</span>`:""}`;
   return ek&&d&&!d.user?`<button type="button" class="crow" data-econd="${d.id}" data-ek="${ek}" data-el="${esc(label)}" aria-label="${esc(label)} 고치기">${inner}<span class="chev" aria-hidden="true">›</span></button>`:`<div class="crow">${inner}</div>`}
 function gallery(d){
@@ -254,8 +256,7 @@ function detail(id){
   else{
   c+=cond("📐","사이트 크기",d.szSt||(d.sz?"ok":"check"),d.sz||"정보 없음 · 예약 화면이나 후기에서 확인","sz",d);
   c+=cond("🌙","매너타임",d.mtSt||(d.mt?"ok":"check"),d.mt||"정보 없음","mt",d);
-  c+=cond("👥","인원",d.pplSt||(pplText(d)?"ok":"check"),pplText(d)||"기준·최대 인원 정보 없음 · 예약 화면에서 확인","ppl",d);
-  c+=cond("🙋","방문객 (초대)",d.guestSt||((d.ppl||{}).guest)||"check",d.guestT||((d.ppl||{}).guestT)||({ok:"방문객 가능",no:"방문객 금지"}[(d.ppl||{}).guest]||"정보 없음 · 친구 부를 땐 전화로 확인"),"guest",d);
+  c+=cond("👥","인원·방문객",guestSt(d),[pplText(d)||"기준·최대 인원 정보 없음",guestText(d)].join(" · "),"ppl",d);
   c+=cond("🐶",farDog(d)?"반려견 2마리":"반려견 (가까워서 참고만)",d.dog2||"check",d.dogT||"정보 없음","dog2",d);
   c+=cond("🔥","장작 불멍",d.fire==="ok"?"ok":d.fire==="no"?"no":"check",d.fireT||(d.fire==="ok"?"화로대 사용 가능":d.fire==="no"?"금지":"정책에 없어서 확인 필요"),"fire",d);
   c+=cond("⚡","전기",d.wst||(d.w?"ok":"check"),d.w||(d.wst==="no"?"전기 없음":"정책에 W 표기 없음 · 전기장판은 대부분 OK"),"w",d);
@@ -656,20 +657,26 @@ function editPpl(id,label){const d=all().find(x=>x.id===id);if(!d)return;const c
     <p class="elabel" style="margin:14px 0 8px">인원 추가</p>
     <div class="eopts">${mo("fee","💸 1인 요금")}${mo("free","무료")}${mo("no","❌ 추가 불가")}</div>
     <label class="elabel pfee" ${mode==="fee"?"":"hidden"}>1인당 추가 요금<span class="pin"><input name="pf" type="number" inputmode="numeric" min="0" step="1000" value="${esc(String(fee))}" placeholder="10000"><em>원</em></span></label>
-    <label class="elabel" style="margin-top:12px">메모 <small>(선택 · 예: 성인2+아이2, 아이는 5천 원)</small><input name="pn" maxlength="60" value="${esc(cur.note||"")}"></label>
-    <p class="hint pprev" style="margin:12px 0 0">저장하면: <b>${esc(pplCompose(b,m,mode,fee)||"-")}</b></p>
-    <div class="ebtns"><button type="button" class="sbtn ghost" data-eback="${id}" style="margin-right:auto">‹ 취소</button>${edits[id]&&edits[id].ppl?`<button type="button" class="sbtn ghost" data-ereset="${id}" data-ek="ppl">원래대로</button>`:""}<button type="submit" class="sbtn">저장</button></div></form>`);sheetBack=id}
-document.addEventListener("input",e=>{const f=e.target.closest("[data-psave]");if(!f)return;
-  const mode=(f.querySelector('input[name="pmode"]:checked')||{}).value||"";f.querySelector(".pfee").hidden=mode!=="fee";
+    <label class="elabel" style="margin-top:12px">인원 메모 <small>(선택 · 예: 성인2+아이2, 아이는 5천 원)</small><input name="pn" maxlength="60" value="${esc(cur.note||"")}"></label>
+    <h3 class="esec">🙋 방문객 (친구 초대)</h3>
+    ${guestFields(d,(edits[id]||{}).guest||{})}
+    <p class="hint pprev" style="margin:12px 0 0">저장하면: <b>-</b></p>
+    <div class="ebtns"><button type="button" class="sbtn ghost" data-eback="${id}" style="margin-right:auto">‹ 취소</button>${edits[id]&&(edits[id].ppl||edits[id].guest)?`<button type="button" class="sbtn ghost" data-ereset="${id}" data-ek="ppl">원래대로</button>`:""}<button type="submit" class="sbtn">저장</button></div></form>`);sheetBack=id;pplPrev(document.querySelector("[data-psave]"))}
+function pplPrev(f){const mode=(f.querySelector('input[name="pmode"]:checked')||{}).value||"";f.querySelector(".pfee").hidden=mode!=="fee";
   let t=pplCompose(f.pb.value,f.pm.value,mode,f.pf.value);if(f.pn.value.trim())t=[t,f.pn.value.trim()].filter(Boolean).join(" · ");
-  f.querySelector(".pprev b").textContent=t||"-"});
+  const v=gRead(f);f.querySelector(".gmore").hidden=v.ok!=="ok";f.querySelector(".gfee").hidden=v.mode!=="fee";
+  f.querySelector(".pprev b").textContent=[t,v.ok?guestCompose(v.ok,v.mode,v.fee,v.out,v.note):""].filter(Boolean).join(" · ")||"-"}
+document.addEventListener("input",e=>{const f=e.target.closest("[data-psave]");if(f)pplPrev(f)});
 document.addEventListener("submit",e=>{const f=e.target.closest("[data-psave]");if(!f)return;e.preventDefault();
   const id=f.dataset.psave,mode=(f.querySelector('input[name="pmode"]:checked')||{}).value||"";
   const b=f.pb.value?+f.pb.value:"",m=f.pm.value?+f.pm.value:"",fee=mode==="fee"&&f.pf.value?+f.pf.value:"";
   if(b&&m&&m<b){toast("최대 인원이 기준 인원보다 적어요");return}
   if(mode==="fee"&&!fee){toast("1인당 추가 요금을 적어주세요");return}
   const note=f.pn.value.trim().slice(0,60);let t=pplCompose(b,m,mode,fee);if(note)t=[t,note].filter(Boolean).join(" · ");
-  if(!t){toast("기준·최대 인원이나 추가 요금 중 하나는 적어주세요");return}
+  const v=gRead(f);if(v.ok==="ok"&&v.mode==="fee"&&!v.fee){toast("방문객 1인 요금을 적어주세요");return}
+  if(!t&&!v.ok){toast("인원이나 방문객 중 하나는 적어주세요");return}
+  if(v.ok){const today0=new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10);edits[id]={...(edits[id]||{}),guest:{st:v.ok,t:guestCompose(v.ok,v.mode,v.fee,v.out,v.note).slice(0,80),ok:v.ok,mode:v.mode,fee:v.fee?+v.fee:"",out:v.out,note:v.note.slice(0,40),at:today0}}}
+  if(!t){commit();render();detail(id);toast("방문객 정보를 바꿨어요");return}
   const today=new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10);
   edits[id]={...(edits[id]||{}),ppl:{st:"ok",t,b,m,mode,fee,note,at:today}};commit();render();detail(id);toast("내가 확인한 인원으로 바꿨어요")});
 /* 사이트 크기: 바닥별로 줄을 나눠 가로×세로를 적어요 */
@@ -705,6 +712,19 @@ document.addEventListener("submit",e=>{const f=e.target.closest("[data-szsave]")
 /* 방문객: 가능 여부 · 1인 요금 · 퇴장 시간 */
 function guestCompose(ok,mode,fee,out,note){if(ok==="no")return ["방문객 금지",note].filter(Boolean).join(" · ");if(ok==="check")return ["방문객 확인 필요",note].filter(Boolean).join(" · ");
   return ["방문객 가능",mode==="free"?"무료":mode==="fee"&&fee?`1인 ${Number(fee).toLocaleString("ko-KR")}원`:"",out?`${out} 전 퇴장`:"",note].filter(Boolean).join(" · ")}
+function guestFields(d,cur){const p=d.ppl||{};const g0=d.guestT||p.guestT||"";
+  const ok=cur.ok||(p.guest==="ok"||p.guest==="no"?p.guest:"");const fee0=(numIn(g0.replace(/,/g,"")).find(n=>n>=1000))||"";
+  const mode=cur.mode||(/무료/.test(g0)?"free":fee0?"fee":"");const fee=cur.fee!=null?cur.fee:fee0;
+  const t0=(g0.match(/(\d{1,2})\s*시\s*(?:전|까지|이전)?\s*(?:퇴|나)/)||g0.match(/(\d{1,2})\s*시\s*(?:전|까지)/)||[])[1];const out=cur.out!=null?cur.out:(t0?`${String(t0).padStart(2,"0")}:00`:"");
+  const r=(n,v,l,c)=>`<label class="eopt ${c}"><input type="radio" name="${n}" value="${v}" ${(n==="gok"?ok:mode)===v?"checked":""}><span>${l}</span></label>`;
+  return `<div class="eopts">${r("gok","ok","✅ 가능","ok")}${r("gok","check","❓ 물어보기","check")}${r("gok","no","❌ 금지","no")}</div>
+    <div class="gmore" ${ok==="ok"?"":"hidden"}>
+      <p class="elabel" style="margin:4px 0 8px">방문객 요금</p>
+      <div class="eopts" style="grid-template-columns:1fr 1fr">${r("gmode","free","무료","ok")}${r("gmode","fee","💸 1인 요금","ok")}</div>
+      <label class="elabel gfee" ${mode==="fee"?"":"hidden"}>1인 요금<span class="pin"><input name="gf" type="number" inputmode="numeric" min="0" step="1000" value="${esc(String(fee))}" placeholder="10000"><em>원</em></span></label>
+      <label class="elabel" style="margin-top:12px">퇴장 시간 <small>(몇 시 전에 나가야 하는지)</small><input name="go" type="time" value="${esc(out)}"></label>
+    </div>
+    <label class="elabel" style="margin-top:12px">방문객 메모 <small>(선택 · 예: 관리실에 미리 알리기, 주말 금지)</small><input name="gn" maxlength="40" value="${esc(cur.note||"")}"></label>`}
 function editGuest(id,label){const d=all().find(x=>x.id===id);if(!d)return;const cur=(edits[id]||{}).guest||{};const p=d.ppl||{};const g0=d.guestT||p.guestT||"";
   const ok=cur.ok||(p.guest==="ok"||p.guest==="no"?p.guest:"");const fee0=(numIn(g0.replace(/,/g,"")).find(n=>n>=1000))||"";
   const mode=cur.mode||(/무료/.test(g0)?"free":fee0?"fee":"");const fee=cur.fee!=null?cur.fee:fee0;
@@ -748,7 +768,7 @@ document.addEventListener("click",e=>{const c=e.target.closest(".echip");if(!c)r
 document.addEventListener("input",e=>{if(e.target.name==="et"&&e.target.closest(".eform"))e.target.closest(".eform").querySelectorAll(".echip").forEach(b=>b.setAttribute("aria-pressed",b.dataset.et===e.target.value))});
 document.addEventListener("click",e=>{const t=e.target.closest("[data-econd],[data-ereset]");if(!t)return;
   if(t.dataset.econd){editCond(t.dataset.econd,t.dataset.ek,t.dataset.el);return}
-  const id=t.dataset.ereset,k=t.dataset.ek;if(edits[id]){delete edits[id][k];if(!Object.keys(edits[id]).length)delete edits[id]}commit();render();detail(id);toast("원래 정보로 되돌렸어요")});
+  const id=t.dataset.ereset,k=t.dataset.ek;if(edits[id]){delete edits[id][k];if(k==="ppl")delete edits[id].guest;if(!Object.keys(edits[id]).length)delete edits[id]}commit();render();detail(id);toast("원래 정보로 되돌렸어요")});
 document.addEventListener("submit",e=>{const f=e.target.closest("[data-esave]");if(!f)return;e.preventDefault();
   const st=(f.querySelector('input[name="est"]:checked')||{}).value;if(!st){toast("확인됨 · 물어보기 · 안 됨 중 하나를 골라주세요");return}
   const id=f.dataset.esave,k=f.dataset.ek;const today=new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10);
