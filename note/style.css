@@ -553,3 +553,11 @@ ul.plain{margin:0;padding-left:18px;display:grid;gap:6px;font-size:15px;color:va
 .echip{font:inherit;font-size:14px;font-weight:600;min-height:40px;padding:8px 14px;border:1px solid var(--line);border-radius:999px;background:var(--app);color:var(--fg);cursor:pointer}
 .echip[aria-pressed="true"]{border-color:var(--brand);background:var(--brand);color:#fff}
 .echip:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+/* 인원 고치기: 숫자 입력 */
+.pgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.pin{display:flex;align-items:center;gap:6px}
+.pin input{flex:1;min-width:0}
+.pin em{font-style:normal;font-weight:600;color:var(--sub)}
+.eform .elabel:focus-within{outline:none}
+.pin input::-webkit-outer-spin-button,.pin input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+.pin input[type=number]{-moz-appearance:textfield;appearance:textfield}

@@ -628,7 +628,6 @@ const EPRESET={
   w:[["600W","600W","ok"],["1kW","1000W (1kW)","ok"],["1.1kW","1100W","ok"],["1.5kW 이상","1500W 이상","ok"],["전기 없음","전기 없음","no"]],
   fire:[["화로대 OK","화로대 사용 가능","ok"],["장작 반입 OK","장작 가져가도 돼요","ok"],["장작은 현장 구매만","장작은 캠핑장에서 사야 해요","ok"],["숯만 가능","숯만 가능 (장작 불멍 금지)","no"],["불 금지","화기 금지","no"]],
   sz:[["5×5m","5×5m","ok"],["6×6m","6×6m","ok"],["7×7m","7×7m","ok"],["8×8m","8×8m","ok"],["10×10m 이상","10×10m 이상","ok"]],
-  ppl:[["2인 기준","기준 2인","ok"],["성인2+아이2","기준 성인2+아이2","ok"],["4인 기준","기준 4인","ok"],["추가 1인 1만 원","추가 1인 10,000원","ok"],["추가 인원 불가","추가 인원 불가","check"]],
   guest:[["방문객 무료","방문객 가능 (무료)","ok"],["방문객 유료","방문객 가능 (1인 요금 있음)","ok"],["낮에만 가능","방문객은 22시 전 퇴장","ok"],["방문객 금지","방문객 금지","no"]],
   mt:[["22시~07시","22:00 ~ 다음날 07:00","ok"],["22시~08시","22:00 ~ 다음날 08:00","ok"],["23시~07시","23:00 ~ 다음날 07:00","ok"],["23시~08시","23:00 ~ 다음날 08:00","ok"]],
   auto:[["차 옆 주차","차를 사이트 옆에","ok"],["일부 사이트만","일부 사이트만 차 옆 주차","check"],["주차장에서 걸어서","주차장에서 걸어서 이동","no"]],
@@ -644,7 +643,38 @@ const EPRESET={
 };
 const ECUR={ppl:d=>pplText(d),guest:d=>d.guestT||(d.ppl||{}).guestT,w:d=>d.w,fire:d=>d.fireT,sz:d=>d.sz,mt:d=>d.mt,auto:d=>d.autoT,fence:d=>d.fenceT,heat:d=>d.heat&&d.heat.t,day:d=>d.dayT,dog2:d=>d.dogT};
 const EHINT={w:"예: 1100W (12/11 전화) · 숫자에 W를 붙이면 전기 계산에 반영돼요",sz:"예: 데크 6×8m",mt:"예: 22:00 ~ 다음날 08:00"};
-function editCond(id,k,label){const d=all().find(x=>x.id===id);if(!d)return;const cur=(edits[id]||{})[k]||{};
+/* 인원은 캠핑장마다 달라서 숫자로 적어요: 기준 몇 명 · 최대 몇 명 · 추가 요금 */
+const numIn=s=>{const m=String(s||"").match(/\d+/g);return m?m.map(Number):[]};
+function pplCompose(b,m,mode,fee){return [b?`기준 ${b}명`:"",m?`최대 ${m}명`:"",mode==="no"?"추가 인원 불가":mode==="free"?"추가 인원 무료":mode==="fee"&&fee?`추가 1인 ${Number(fee).toLocaleString("ko-KR")}원`:""].filter(Boolean).join(" · ")}
+function editPpl(id,label){const d=all().find(x=>x.id===id);if(!d)return;const cur=(edits[id]||{}).ppl||{};const p=d.ppl||{};
+  const sum=a=>a.length?a.reduce((x,y)=>x+y,0):"";
+  const b=cur.b!=null?cur.b:sum(numIn(p.base).slice(0,2)),m=cur.m!=null?cur.m:(numIn(p.max)[0]||""),
+    fee0=numIn((p.add||"").replace(/,/g,"")).find(n=>n>=1000)||"",mode=cur.mode||(/불가/.test(p.add||"")?"no":fee0?"fee":"");const fee=cur.fee!=null?cur.fee:fee0;
+  const mo=(v,l)=>`<label class="eopt ${v==="no"?"no":"ok"}"><input type="radio" name="pmode" value="${v}" ${mode===v?"checked":""}><span>${l}</span></label>`;
+  openSheet(`${label} 고치기`,`<form class="eform" data-psave="${id}"><p class="hint" style="margin:0 0 12px">${esc(d.n)} · 전화나 예약 화면에서 확인한 숫자를 적어요.</p>
+    ${pplText(d)?`<p class="enow">지금 정보 <b>${esc(pplText(d))}</b></p>`:""}
+    <div class="pgrid"><label class="elabel">기준 인원<span class="pin"><input name="pb" type="number" inputmode="numeric" min="1" max="30" value="${esc(String(b))}" placeholder="4"><em>명</em></span></label>
+    <label class="elabel">최대 인원<span class="pin"><input name="pm" type="number" inputmode="numeric" min="1" max="40" value="${esc(String(m))}" placeholder="6"><em>명</em></span></label></div>
+    <p class="elabel" style="margin:14px 0 8px">인원 추가</p>
+    <div class="eopts">${mo("fee","💸 1인 요금")}${mo("free","무료")}${mo("no","❌ 추가 불가")}</div>
+    <label class="elabel pfee" ${mode==="fee"?"":"hidden"}>1인당 추가 요금<span class="pin"><input name="pf" type="number" inputmode="numeric" min="0" step="1000" value="${esc(String(fee))}" placeholder="10000"><em>원</em></span></label>
+    <label class="elabel" style="margin-top:12px">메모 <small>(선택 · 예: 성인2+아이2, 아이는 5천 원)</small><input name="pn" maxlength="60" value="${esc(cur.note||"")}"></label>
+    <p class="hint pprev" style="margin:12px 0 0">저장하면: <b>${esc(pplCompose(b,m,mode,fee)||"-")}</b></p>
+    <div class="ebtns"><button type="button" class="sbtn ghost" data-eback="${id}" style="margin-right:auto">‹ 취소</button>${edits[id]&&edits[id].ppl?`<button type="button" class="sbtn ghost" data-ereset="${id}" data-ek="ppl">원래대로</button>`:""}<button type="submit" class="sbtn">저장</button></div></form>`);sheetBack=id}
+document.addEventListener("input",e=>{const f=e.target.closest("[data-psave]");if(!f)return;
+  const mode=(f.querySelector('input[name="pmode"]:checked')||{}).value||"";f.querySelector(".pfee").hidden=mode!=="fee";
+  let t=pplCompose(f.pb.value,f.pm.value,mode,f.pf.value);if(f.pn.value.trim())t=[t,f.pn.value.trim()].filter(Boolean).join(" · ");
+  f.querySelector(".pprev b").textContent=t||"-"});
+document.addEventListener("submit",e=>{const f=e.target.closest("[data-psave]");if(!f)return;e.preventDefault();
+  const id=f.dataset.psave,mode=(f.querySelector('input[name="pmode"]:checked')||{}).value||"";
+  const b=f.pb.value?+f.pb.value:"",m=f.pm.value?+f.pm.value:"",fee=mode==="fee"&&f.pf.value?+f.pf.value:"";
+  if(b&&m&&m<b){toast("최대 인원이 기준 인원보다 적어요");return}
+  if(mode==="fee"&&!fee){toast("1인당 추가 요금을 적어주세요");return}
+  const note=f.pn.value.trim().slice(0,60);let t=pplCompose(b,m,mode,fee);if(note)t=[t,note].filter(Boolean).join(" · ");
+  if(!t){toast("기준·최대 인원이나 추가 요금 중 하나는 적어주세요");return}
+  const today=new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10);
+  edits[id]={...(edits[id]||{}),ppl:{st:"ok",t,b,m,mode,fee,note,at:today}};commit();render();detail(id);toast("내가 확인한 인원으로 바꿨어요")});
+function editCond(id,k,label){if(k==="ppl"){editPpl(id,label);return}const d=all().find(x=>x.id===id);if(!d)return;const cur=(edits[id]||{})[k]||{};
   const now=(ECUR[k]&&ECUR[k](d))||"";const pre=EPRESET[k]||[];
   const opt=(v,l)=>`<label class="eopt ${v}"><input type="radio" name="est" value="${v}" ${cur.st===v?"checked":""}><span>${l}</span></label>`;
   openSheet(`${label} 고치기`,`<form class="eform" data-esave="${id}" data-ek="${k}"><p class="hint" style="margin:0 0 12px">${esc(d.n)} · 전화나 현장에서 확인한 대로 바꿔요. 평점·비교·필터에 바로 반영돼요.</p>
