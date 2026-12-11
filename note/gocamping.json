@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-10",
+ "updated": "2026-12-11",
  "source": "고캠핑(한국관광공사) 공공누리 제1유형",
  "full": true,
  "camps": {
@@ -843,47 +843,6 @@
     "https://gocamping.or.kr/upload/camp/7967/1000w7SPvf1qHQ97lT09xfUj.jpg",
     "https://gocamping.or.kr/upload/camp/7967/69218LhyxXCPcxAh9GVqJDfF.jpg",
     "https://gocamping.or.kr/upload/camp/7967/87032cQXTrv0K9rpXD2svJgK.jpg"
-   ]
-  },
-  "siheung-gaetgol": {
-   "gc": "6731",
-   "name": "갯골캠핑장",
-   "intro": "도심이지만 숲속에 있는 기분",
-   "feature": "",
-   "type": "일반야영장",
-   "addr": "경기도 시흥시 동서로 137-71 (월곶동)",
-   "km": 16.6,
-   "tel": "031-488-6998",
-   "home": "",
-   "book": "",
-   "season": "봄,여름,가을",
-   "days": "평일+주말",
-   "floor": {
-    "데크": 40
-   },
-   "sbrs": [
-    "전기",
-    "무선인터넷",
-    "온수",
-    "놀이터",
-    "운동시설"
-   ],
-   "pet": "불가능",
-   "fire": "개별",
-   "img": "https://gocamping.or.kr/upload/camp/6731/thumb/thumb_720_81749myd4Or0cWH1z2rxEIVs.jpg",
-   "lat": 37.389839,
-   "lng": 126.76282,
-   "imgs": [
-    "https://gocamping.or.kr/upload/camp/6731/thumb/thumb_720_81749myd4Or0cWH1z2rxEIVs.jpg",
-    "https://gocamping.or.kr/upload/camp/6731/81749myd4Or0cWH1z2rxEIVs.jpg",
-    "https://gocamping.or.kr/upload/camp/6731/32381zvXpfl7vL29RcMjMHcG.jpg",
-    "https://gocamping.or.kr/upload/camp/6731/7334GfI48HMMEORydDuoPEdD.jpg",
-    "https://gocamping.or.kr/upload/camp/6731/1440P0RrdrOdxUswJRXdhL7y.jpg",
-    "https://gocamping.or.kr/upload/camp/6731/0257cKdZj0oekzN5uuJ17u84.jpg",
-    "https://gocamping.or.kr/upload/camp/6731/4535Rf0kzJQGX1qhYYLVpi5K.jpg",
-    "https://gocamping.or.kr/upload/camp/6731/9681ciF6nRpqPkSll855D9HB.jpg",
-    "https://gocamping.or.kr/upload/camp/6731/67304g5AKNY3GIxtReQoCJfy.jpg",
-    "https://gocamping.or.kr/upload/camp/6731/0728ZRhOK9EUHWoJDNrV5Bqy.jpg"
    ]
   },
   "incheon-grand-park": {
