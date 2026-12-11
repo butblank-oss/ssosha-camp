@@ -573,3 +573,4 @@ ul.plain{margin:0;padding-left:18px;display:grid;gap:6px;font-size:15px;color:va
 .szrow .pin,.szrow [name=sn]{grid-column:1/3}
 .szrow .szdel{grid-row:1;grid-column:2}
 .esec{margin:22px 0 10px;padding-top:16px;border-top:1px solid var(--line);font-size:15px;font-weight:700}
+.eform .eopt:focus-within{outline:none}

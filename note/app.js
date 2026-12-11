@@ -656,15 +656,15 @@ function editPpl(id,label){const d=all().find(x=>x.id===id);if(!d)return;const c
     <label class="elabel">최대 인원<span class="pin"><input name="pm" type="number" inputmode="numeric" min="1" max="40" value="${esc(String(m))}" placeholder="6"><em>명</em></span></label></div>
     <p class="elabel" style="margin:14px 0 8px">인원 추가</p>
     <div class="eopts">${mo("fee","💸 1인 요금")}${mo("free","무료")}${mo("no","❌ 추가 불가")}</div>
-    <label class="elabel pfee" ${mode==="fee"?"":"hidden"}>1인당 추가 요금<span class="pin"><input name="pf" type="number" inputmode="numeric" min="0" step="1000" value="${esc(String(fee))}" placeholder="10000"><em>원</em></span></label>
+    <label class="elabel pfee" ${mode==="fee"?"":"hidden"}>1인당 추가 요금<span class="pin"><input name="pf" type="number" inputmode="numeric" min="0" step="1000" value="${esc(String(fee))}" placeholder="금액 입력"><em>원</em></span></label>
     <label class="elabel" style="margin-top:12px">인원 메모 <small>(선택 · 예: 성인2+아이2, 아이는 5천 원)</small><input name="pn" maxlength="60" value="${esc(cur.note||"")}"></label>
     <h3 class="esec">🙋 방문객 (친구 초대)</h3>
-    ${guestFields(d,(edits[id]||{}).guest||{})}
+    ${guestFields(d,(edits[id]||{}).guest||{},fee||"")}
     <p class="hint pprev" style="margin:12px 0 0">저장하면: <b>-</b></p>
     <div class="ebtns"><button type="button" class="sbtn ghost" data-eback="${id}" style="margin-right:auto">‹ 취소</button>${edits[id]&&(edits[id].ppl||edits[id].guest)?`<button type="button" class="sbtn ghost" data-ereset="${id}" data-ek="ppl">원래대로</button>`:""}<button type="submit" class="sbtn">저장</button></div></form>`);sheetBack=id;pplPrev(document.querySelector("[data-psave]"))}
 function pplPrev(f){const mode=(f.querySelector('input[name="pmode"]:checked')||{}).value||"";f.querySelector(".pfee").hidden=mode!=="fee";
   let t=pplCompose(f.pb.value,f.pm.value,mode,f.pf.value);if(f.pn.value.trim())t=[t,f.pn.value.trim()].filter(Boolean).join(" · ");
-  const v=gRead(f);f.querySelector(".gmore").hidden=v.ok!=="ok";f.querySelector(".gfee").hidden=v.mode!=="fee";
+  const v=gRead(f);f.querySelector(".gmore").hidden=v.ok!=="ok";f.querySelector(".gfee").hidden=v.mode!=="fee"||v.same;
   f.querySelector(".pprev b").textContent=[t,v.ok?guestCompose(v.ok,v.mode,v.fee,v.out,v.note):""].filter(Boolean).join(" · ")||"-"}
 document.addEventListener("input",e=>{const f=e.target.closest("[data-psave]");if(f)pplPrev(f)});
 document.addEventListener("submit",e=>{const f=e.target.closest("[data-psave]");if(!f)return;e.preventDefault();
@@ -673,9 +673,9 @@ document.addEventListener("submit",e=>{const f=e.target.closest("[data-psave]");
   if(b&&m&&m<b){toast("최대 인원이 기준 인원보다 적어요");return}
   if(mode==="fee"&&!fee){toast("1인당 추가 요금을 적어주세요");return}
   const note=f.pn.value.trim().slice(0,60);let t=pplCompose(b,m,mode,fee);if(note)t=[t,note].filter(Boolean).join(" · ");
-  const v=gRead(f);if(v.ok==="ok"&&v.mode==="fee"&&!v.fee){toast("방문객 1인 요금을 적어주세요");return}
+  const v=gRead(f);if(v.ok==="ok"&&v.mode==="fee"&&!v.fee){toast(v.same?"추가 인원 요금을 먼저 적어주세요":"방문객 1인 요금을 적어주세요");return}
   if(!t&&!v.ok){toast("인원이나 방문객 중 하나는 적어주세요");return}
-  if(v.ok){const today0=new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10);edits[id]={...(edits[id]||{}),guest:{st:v.ok,t:guestCompose(v.ok,v.mode,v.fee,v.out,v.note).slice(0,80),ok:v.ok,mode:v.mode,fee:v.fee?+v.fee:"",out:v.out,note:v.note.slice(0,40),at:today0}}}
+  if(v.ok){const today0=new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10);edits[id]={...(edits[id]||{}),guest:{st:v.ok,t:guestCompose(v.ok,v.mode,v.fee,v.out,v.note).slice(0,80),ok:v.ok,mode:v.same?"same":v.mode,fee:v.fee?+v.fee:"",out:v.out,note:v.note.slice(0,40),at:today0}}}
   if(!t){commit();render();detail(id);toast("방문객 정보를 바꿨어요");return}
   const today=new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10);
   edits[id]={...(edits[id]||{}),ppl:{st:"ok",t,b,m,mode,fee,note,at:today}};commit();render();detail(id);toast("내가 확인한 인원으로 바꿨어요")});
@@ -712,47 +712,24 @@ document.addEventListener("submit",e=>{const f=e.target.closest("[data-szsave]")
 /* 방문객: 가능 여부 · 1인 요금 · 퇴장 시간 */
 function guestCompose(ok,mode,fee,out,note){if(ok==="no")return ["방문객 금지",note].filter(Boolean).join(" · ");if(ok==="check")return ["방문객 확인 필요",note].filter(Boolean).join(" · ");
   return ["방문객 가능",mode==="free"?"무료":mode==="fee"&&fee?`1인 ${Number(fee).toLocaleString("ko-KR")}원`:"",out?`${out} 전 퇴장`:"",note].filter(Boolean).join(" · ")}
-function guestFields(d,cur){const p=d.ppl||{};const g0=d.guestT||p.guestT||"";
+function guestFields(d,cur,same){const p=d.ppl||{};const g0=d.guestT||p.guestT||"";
   const ok=cur.ok||(p.guest==="ok"||p.guest==="no"?p.guest:"");const fee0=(numIn(g0.replace(/,/g,"")).find(n=>n>=1000))||"";
-  const mode=cur.mode||(/무료/.test(g0)?"free":fee0?"fee":"");const fee=cur.fee!=null?cur.fee:fee0;
+  let mode=cur.mode||(/무료/.test(g0)?"free":fee0?"fee":"");const fee=cur.fee!=null&&cur.mode!=="same"?cur.fee:fee0;
+  if(same&&mode==="fee"&&fee&&String(fee)===String(same))mode="same";
   const t0=(g0.match(/(\d{1,2})\s*시\s*(?:전|까지|이전)?\s*(?:퇴|나)/)||g0.match(/(\d{1,2})\s*시\s*(?:전|까지)/)||[])[1];const out=cur.out!=null?cur.out:(t0?`${String(t0).padStart(2,"0")}:00`:"");
   const r=(n,v,l,c)=>`<label class="eopt ${c}"><input type="radio" name="${n}" value="${v}" ${(n==="gok"?ok:mode)===v?"checked":""}><span>${l}</span></label>`;
   return `<div class="eopts">${r("gok","ok","✅ 가능","ok")}${r("gok","check","❓ 물어보기","check")}${r("gok","no","❌ 금지","no")}</div>
     <div class="gmore" ${ok==="ok"?"":"hidden"}>
       <p class="elabel" style="margin:4px 0 8px">방문객 요금</p>
-      <div class="eopts" style="grid-template-columns:1fr 1fr">${r("gmode","free","무료","ok")}${r("gmode","fee","💸 1인 요금","ok")}</div>
-      <label class="elabel gfee" ${mode==="fee"?"":"hidden"}>1인 요금<span class="pin"><input name="gf" type="number" inputmode="numeric" min="0" step="1000" value="${esc(String(fee))}" placeholder="10000"><em>원</em></span></label>
+      <div class="eopts">${r("gmode","free","무료","ok")}${r("gmode","same","추가 인원과 같음","ok")}${r("gmode","fee","다른 금액","ok")}</div>
+      <label class="elabel gfee" ${mode==="fee"?"":"hidden"}>방문객 1인 요금<span class="pin"><input name="gf" type="number" inputmode="numeric" min="0" step="1000" value="${esc(String(mode==="fee"?fee:""))}" placeholder="금액 입력"><em>원</em></span></label>
       <label class="elabel" style="margin-top:12px">퇴장 시간 <small>(몇 시 전에 나가야 하는지)</small><input name="go" type="time" value="${esc(out)}"></label>
     </div>
     <label class="elabel" style="margin-top:12px">방문객 메모 <small>(선택 · 예: 관리실에 미리 알리기, 주말 금지)</small><input name="gn" maxlength="40" value="${esc(cur.note||"")}"></label>`}
-function editGuest(id,label){const d=all().find(x=>x.id===id);if(!d)return;const cur=(edits[id]||{}).guest||{};const p=d.ppl||{};const g0=d.guestT||p.guestT||"";
-  const ok=cur.ok||(p.guest==="ok"||p.guest==="no"?p.guest:"");const fee0=(numIn(g0.replace(/,/g,"")).find(n=>n>=1000))||"";
-  const mode=cur.mode||(/무료/.test(g0)?"free":fee0?"fee":"");const fee=cur.fee!=null?cur.fee:fee0;
-  const t0=(g0.match(/(\d{1,2})\s*시\s*(?:전|까지|이전)?\s*(?:퇴|나)/)||g0.match(/(\d{1,2})\s*시\s*(?:전|까지)/)||[])[1];const out=cur.out!=null?cur.out:(t0?`${String(t0).padStart(2,"0")}:00`:"");
-  const r=(n,v,l,c)=>`<label class="eopt ${c}"><input type="radio" name="${n}" value="${v}" ${(n==="gok"?ok:mode)===v?"checked":""}><span>${l}</span></label>`;
-  openSheet(`${label} 고치기`,`<form class="eform" data-gsave="${id}"><p class="hint" style="margin:0 0 12px">${esc(d.n)} · 친구를 불러도 되는지 확인한 대로 적어요.</p>
-    ${g0?`<p class="enow">지금 정보 <b>${esc(g0)}</b></p>`:""}
-    <div class="eopts">${r("gok","ok","✅ 가능","ok")}${r("gok","check","❓ 물어보기","check")}${r("gok","no","❌ 금지","no")}</div>
-    <div class="gmore" ${ok==="ok"?"":"hidden"}>
-      <p class="elabel" style="margin:4px 0 8px">방문객 요금</p>
-      <div class="eopts" style="grid-template-columns:1fr 1fr">${r("gmode","free","무료","ok")}${r("gmode","fee","💸 1인 요금","ok")}</div>
-      <label class="elabel gfee" ${mode==="fee"?"":"hidden"}>1인 요금<span class="pin"><input name="gf" type="number" inputmode="numeric" min="0" step="1000" value="${esc(String(fee))}" placeholder="10000"><em>원</em></span></label>
-      <label class="elabel" style="margin-top:12px">퇴장 시간 <small>(몇 시 전에 나가야 하는지)</small><input name="go" type="time" value="${esc(out)}"></label>
-    </div>
-    <label class="elabel" style="margin-top:12px">메모 <small>(선택 · 예: 관리실에 미리 알리기, 주말 금지)</small><input name="gn" maxlength="40" value="${esc(cur.note||"")}"></label>
-    <p class="hint gprev" style="margin:12px 0 0">저장하면: <b>${esc(guestCompose(ok,mode,fee,out,cur.note||"")||"-")}</b></p>
-    <div class="ebtns"><button type="button" class="sbtn ghost" data-eback="${id}" style="margin-right:auto">‹ 취소</button>${edits[id]&&edits[id].guest?`<button type="button" class="sbtn ghost" data-ereset="${id}" data-ek="guest">원래대로</button>`:""}<button type="submit" class="sbtn">저장</button></div></form>`);sheetBack=id}
-const gRead=f=>({ok:(f.querySelector('input[name="gok"]:checked')||{}).value||"",mode:(f.querySelector('input[name="gmode"]:checked')||{}).value||"",fee:f.gf.value,out:f.go.value,note:f.gn.value.trim()});
-document.addEventListener("input",e=>{const f=e.target.closest("[data-gsave]");if(!f)return;const v=gRead(f);
-  f.querySelector(".gmore").hidden=v.ok!=="ok";f.querySelector(".gfee").hidden=v.mode!=="fee";
-  f.querySelector(".gprev b").textContent=guestCompose(v.ok,v.mode,v.fee,v.out,v.note)||"-"});
-document.addEventListener("submit",e=>{const f=e.target.closest("[data-gsave]");if(!f)return;e.preventDefault();const id=f.dataset.gsave;const v=gRead(f);
-  if(!v.ok){toast("가능 · 물어보기 · 금지 중 하나를 골라주세요");return}
-  if(v.ok==="ok"&&v.mode==="fee"&&!v.fee){toast("1인 요금을 적어주세요");return}
-  const t=guestCompose(v.ok,v.mode,v.fee,v.out,v.note).slice(0,80);const today=new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10);
-  edits[id]={...(edits[id]||{}),guest:{st:v.ok,t,ok:v.ok,mode:v.mode,fee:v.fee?+v.fee:"",out:v.out,note:v.note.slice(0,40),at:today}};commit();render();detail(id);toast("방문객 정보를 바꿨어요")});
+const gRead=f=>{const mode=(f.querySelector('input[name="gmode"]:checked')||{}).value||"";const same=mode==="same";
+  return {ok:(f.querySelector('input[name="gok"]:checked')||{}).value||"",mode:same?"fee":mode,same,fee:same?(f.pf?f.pf.value:""):f.gf.value,out:f.go.value,note:f.gn.value.trim()}};
 
-function editCond(id,k,label){if(k==="ppl"){editPpl(id,label);return}if(k==="sz"){editSz(id,label);return}if(k==="guest"){editGuest(id,label);return}const d=all().find(x=>x.id===id);if(!d)return;const cur=(edits[id]||{})[k]||{};
+function editCond(id,k,label){if(k==="ppl"){editPpl(id,label);return}if(k==="sz"){editSz(id,label);return}if(k==="guest"){editPpl(id,"인원·방문객");return}const d=all().find(x=>x.id===id);if(!d)return;const cur=(edits[id]||{})[k]||{};
   const now=(ECUR[k]&&ECUR[k](d))||"";const pre=EPRESET[k]||[];
   const opt=(v,l)=>`<label class="eopt ${v}"><input type="radio" name="est" value="${v}" ${cur.st===v?"checked":""}><span>${l}</span></label>`;
   openSheet(`${label} 고치기`,`<form class="eform" data-esave="${id}" data-ek="${k}"><p class="hint" style="margin:0 0 12px">${esc(d.n)} · 전화나 현장에서 확인한 대로 바꿔요. 평점·비교·필터에 바로 반영돼요.</p>
