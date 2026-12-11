@@ -627,8 +627,6 @@ const isPick=d=>(picks||new Set(DEFAULT_PICKS)).has(d.id);
 const EPRESET={
   w:[["600W","600W","ok"],["1kW","1000W (1kW)","ok"],["1.1kW","1100W","ok"],["1.5kW 이상","1500W 이상","ok"],["전기 없음","전기 없음","no"]],
   fire:[["화로대 OK","화로대 사용 가능","ok"],["장작 반입 OK","장작 가져가도 돼요","ok"],["장작은 현장 구매만","장작은 캠핑장에서 사야 해요","ok"],["숯만 가능","숯만 가능 (장작 불멍 금지)","no"],["불 금지","화기 금지","no"]],
-  sz:[["5×5m","5×5m","ok"],["6×6m","6×6m","ok"],["7×7m","7×7m","ok"],["8×8m","8×8m","ok"],["10×10m 이상","10×10m 이상","ok"]],
-  guest:[["방문객 무료","방문객 가능 (무료)","ok"],["방문객 유료","방문객 가능 (1인 요금 있음)","ok"],["낮에만 가능","방문객은 22시 전 퇴장","ok"],["방문객 금지","방문객 금지","no"]],
   mt:[["22시~07시","22:00 ~ 다음날 07:00","ok"],["22시~08시","22:00 ~ 다음날 08:00","ok"],["23시~07시","23:00 ~ 다음날 07:00","ok"],["23시~08시","23:00 ~ 다음날 08:00","ok"]],
   auto:[["차 옆 주차","차를 사이트 옆에","ok"],["일부 사이트만","일부 사이트만 차 옆 주차","check"],["주차장에서 걸어서","주차장에서 걸어서 이동","no"]],
   fence:[["펜스 있음","펜스 있어요","ok"],["일부 사이트만","일부 사이트만 펜스","check"],["펜스 없음","펜스 없어요","no"]],
@@ -674,7 +672,67 @@ document.addEventListener("submit",e=>{const f=e.target.closest("[data-psave]");
   if(!t){toast("기준·최대 인원이나 추가 요금 중 하나는 적어주세요");return}
   const today=new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10);
   edits[id]={...(edits[id]||{}),ppl:{st:"ok",t,b,m,mode,fee,note,at:today}};commit();render();detail(id);toast("내가 확인한 인원으로 바꿨어요")});
-function editCond(id,k,label){if(k==="ppl"){editPpl(id,label);return}const d=all().find(x=>x.id===id);if(!d)return;const cur=(edits[id]||{})[k]||{};
+/* 사이트 크기: 바닥별로 줄을 나눠 가로×세로를 적어요 */
+const FLOORS=["데크","파쇄석","잔디","마사토","흙","자갈","모래"];
+function szParse(s){s=s||"";const out=[];const re=/(\d+(?:\.\d+)?)\s*[x×*]\s*(\d+(?:\.\d+)?)\s*m?/g;let m,last="",prev=0;
+  while((m=re.exec(s))&&out.length<6){const before=s.slice(prev,m.index);const fs=before.match(/데크|파쇄석|잔디|마사토|흙|자갈|모래/g);if(fs)last=fs[fs.length-1];
+    const zone=(before.match(/([A-Z가-힣]{1,4}\s?(?:구역|존|사이트))/)||[])[1]||"";out.push({f:last,w:m[1],h:m[2],n:zone});prev=re.lastIndex}return out}
+const szLine=r=>[r.f,r.w&&r.h?`${r.w}×${r.h}m`:"",r.n?`(${r.n})`:""].filter(Boolean).join(" ");
+function szRow(r,i){return `<div class="szrow" data-i="${i}"><select name="sf" aria-label="바닥">${["",...FLOORS].map(f=>`<option value="${f}" ${r.f===f?"selected":""}>${f||"바닥"}</option>`).join("")}</select>
+  <span class="pin"><input name="sw" type="number" inputmode="decimal" step="0.1" min="1" max="30" value="${esc(String(r.w||""))}" placeholder="가로" aria-label="가로"><em>×</em><input name="sh" type="number" inputmode="decimal" step="0.1" min="1" max="30" value="${esc(String(r.h||""))}" placeholder="세로" aria-label="세로"><em>m</em></span>
+  <input name="sn" maxlength="20" value="${esc(r.n||"")}" placeholder="구역·메모 (예: A구역)" aria-label="구역·메모"><button type="button" class="szdel" data-szdel aria-label="이 줄 지우기">✕</button></div>`}
+function editSz(id,label){const d=all().find(x=>x.id===id);if(!d)return;const cur=(edits[id]||{}).sz||{};
+  let rows=cur.rows||szParse(d.sz);if(!rows.length)rows=[{f:"",w:"",h:"",n:""}];
+  openSheet(`${label} 고치기`,`<form class="eform" data-szsave="${id}"><p class="hint" style="margin:0 0 12px">${esc(d.n)} · 바닥 종류마다 한 줄씩, 가로×세로를 m로 적어요.</p>
+    ${d.sz?`<p class="enow">지금 정보 <b>${esc(d.sz)}</b></p>`:""}
+    <div class="szrows">${rows.map(szRow).join("")}</div>
+    <button type="button" class="sbtn ghost" data-szadd style="margin-top:8px">＋ 바닥 추가</button>
+    <p class="hint szprev" style="margin:12px 0 0">저장하면: <b>${esc(rows.map(szLine).filter(Boolean).join(" · ")||"-")}</b></p>
+    <div class="ebtns"><button type="button" class="sbtn ghost" data-eback="${id}" style="margin-right:auto">‹ 취소</button>${edits[id]&&edits[id].sz?`<button type="button" class="sbtn ghost" data-ereset="${id}" data-ek="sz">원래대로</button>`:""}<button type="submit" class="sbtn">저장</button></div></form>`);sheetBack=id}
+const szRead=f=>[...f.querySelectorAll(".szrow")].map(r=>({f:r.querySelector('[name=sf]').value,w:r.querySelector('[name=sw]').value,h:r.querySelector('[name=sh]').value,n:r.querySelector('[name=sn]').value.trim()}));
+const szPrev=f=>{f.querySelector(".szprev b").textContent=szRead(f).map(szLine).filter(Boolean).join(" · ")||"-"};
+document.addEventListener("click",e=>{const f=e.target.closest("[data-szsave]");if(!f)return;
+  if(e.target.closest("[data-szadd]")){const box=f.querySelector(".szrows");if(box.children.length>=6){toast("바닥은 6줄까지 적을 수 있어요");return}box.insertAdjacentHTML("beforeend",szRow({f:"",w:"",h:"",n:""},box.children.length));szPrev(f)}
+  else if(e.target.closest("[data-szdel]")){const box=f.querySelector(".szrows");if(box.children.length>1)e.target.closest(".szrow").remove();else box.querySelectorAll("input").forEach(i=>i.value="");szPrev(f)}});
+document.addEventListener("input",e=>{const f=e.target.closest("[data-szsave]");if(f)szPrev(f)});
+document.addEventListener("change",e=>{const f=e.target.closest("[data-szsave]");if(f)szPrev(f)});
+document.addEventListener("submit",e=>{const f=e.target.closest("[data-szsave]");if(!f)return;e.preventDefault();const id=f.dataset.szsave;
+  const rows=szRead(f).filter(r=>r.w||r.h||r.f||r.n);if(rows.some(r=>(r.w&&!r.h)||(!r.w&&r.h))){toast("가로와 세로를 둘 다 적어주세요");return}
+  if(!rows.length){toast("한 줄은 적어주세요");return}
+  const t=rows.map(szLine).join(" · ").slice(0,80);const today=new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10);
+  edits[id]={...(edits[id]||{}),sz:{st:"ok",t,rows,at:today}};commit();render();detail(id);toast("사이트 크기를 바꿨어요")});
+
+/* 방문객: 가능 여부 · 1인 요금 · 퇴장 시간 */
+function guestCompose(ok,mode,fee,out,note){if(ok==="no")return ["방문객 금지",note].filter(Boolean).join(" · ");if(ok==="check")return ["방문객 확인 필요",note].filter(Boolean).join(" · ");
+  return ["방문객 가능",mode==="free"?"무료":mode==="fee"&&fee?`1인 ${Number(fee).toLocaleString("ko-KR")}원`:"",out?`${out} 전 퇴장`:"",note].filter(Boolean).join(" · ")}
+function editGuest(id,label){const d=all().find(x=>x.id===id);if(!d)return;const cur=(edits[id]||{}).guest||{};const p=d.ppl||{};const g0=d.guestT||p.guestT||"";
+  const ok=cur.ok||(p.guest==="ok"||p.guest==="no"?p.guest:"");const fee0=(numIn(g0.replace(/,/g,"")).find(n=>n>=1000))||"";
+  const mode=cur.mode||(/무료/.test(g0)?"free":fee0?"fee":"");const fee=cur.fee!=null?cur.fee:fee0;
+  const t0=(g0.match(/(\d{1,2})\s*시\s*(?:전|까지|이전)?\s*(?:퇴|나)/)||g0.match(/(\d{1,2})\s*시\s*(?:전|까지)/)||[])[1];const out=cur.out!=null?cur.out:(t0?`${String(t0).padStart(2,"0")}:00`:"");
+  const r=(n,v,l,c)=>`<label class="eopt ${c}"><input type="radio" name="${n}" value="${v}" ${(n==="gok"?ok:mode)===v?"checked":""}><span>${l}</span></label>`;
+  openSheet(`${label} 고치기`,`<form class="eform" data-gsave="${id}"><p class="hint" style="margin:0 0 12px">${esc(d.n)} · 친구를 불러도 되는지 확인한 대로 적어요.</p>
+    ${g0?`<p class="enow">지금 정보 <b>${esc(g0)}</b></p>`:""}
+    <div class="eopts">${r("gok","ok","✅ 가능","ok")}${r("gok","check","❓ 물어보기","check")}${r("gok","no","❌ 금지","no")}</div>
+    <div class="gmore" ${ok==="ok"?"":"hidden"}>
+      <p class="elabel" style="margin:4px 0 8px">방문객 요금</p>
+      <div class="eopts" style="grid-template-columns:1fr 1fr">${r("gmode","free","무료","ok")}${r("gmode","fee","💸 1인 요금","ok")}</div>
+      <label class="elabel gfee" ${mode==="fee"?"":"hidden"}>1인 요금<span class="pin"><input name="gf" type="number" inputmode="numeric" min="0" step="1000" value="${esc(String(fee))}" placeholder="10000"><em>원</em></span></label>
+      <label class="elabel" style="margin-top:12px">퇴장 시간 <small>(몇 시 전에 나가야 하는지)</small><input name="go" type="time" value="${esc(out)}"></label>
+    </div>
+    <label class="elabel" style="margin-top:12px">메모 <small>(선택 · 예: 관리실에 미리 알리기, 주말 금지)</small><input name="gn" maxlength="40" value="${esc(cur.note||"")}"></label>
+    <p class="hint gprev" style="margin:12px 0 0">저장하면: <b>${esc(guestCompose(ok,mode,fee,out,cur.note||"")||"-")}</b></p>
+    <div class="ebtns"><button type="button" class="sbtn ghost" data-eback="${id}" style="margin-right:auto">‹ 취소</button>${edits[id]&&edits[id].guest?`<button type="button" class="sbtn ghost" data-ereset="${id}" data-ek="guest">원래대로</button>`:""}<button type="submit" class="sbtn">저장</button></div></form>`);sheetBack=id}
+const gRead=f=>({ok:(f.querySelector('input[name="gok"]:checked')||{}).value||"",mode:(f.querySelector('input[name="gmode"]:checked')||{}).value||"",fee:f.gf.value,out:f.go.value,note:f.gn.value.trim()});
+document.addEventListener("input",e=>{const f=e.target.closest("[data-gsave]");if(!f)return;const v=gRead(f);
+  f.querySelector(".gmore").hidden=v.ok!=="ok";f.querySelector(".gfee").hidden=v.mode!=="fee";
+  f.querySelector(".gprev b").textContent=guestCompose(v.ok,v.mode,v.fee,v.out,v.note)||"-"});
+document.addEventListener("submit",e=>{const f=e.target.closest("[data-gsave]");if(!f)return;e.preventDefault();const id=f.dataset.gsave;const v=gRead(f);
+  if(!v.ok){toast("가능 · 물어보기 · 금지 중 하나를 골라주세요");return}
+  if(v.ok==="ok"&&v.mode==="fee"&&!v.fee){toast("1인 요금을 적어주세요");return}
+  const t=guestCompose(v.ok,v.mode,v.fee,v.out,v.note).slice(0,80);const today=new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10);
+  edits[id]={...(edits[id]||{}),guest:{st:v.ok,t,ok:v.ok,mode:v.mode,fee:v.fee?+v.fee:"",out:v.out,note:v.note.slice(0,40),at:today}};commit();render();detail(id);toast("방문객 정보를 바꿨어요")});
+
+function editCond(id,k,label){if(k==="ppl"){editPpl(id,label);return}if(k==="sz"){editSz(id,label);return}if(k==="guest"){editGuest(id,label);return}const d=all().find(x=>x.id===id);if(!d)return;const cur=(edits[id]||{})[k]||{};
   const now=(ECUR[k]&&ECUR[k](d))||"";const pre=EPRESET[k]||[];
   const opt=(v,l)=>`<label class="eopt ${v}"><input type="radio" name="est" value="${v}" ${cur.st===v?"checked":""}><span>${l}</span></label>`;
   openSheet(`${label} 고치기`,`<form class="eform" data-esave="${id}" data-ek="${k}"><p class="hint" style="margin:0 0 12px">${esc(d.n)} · 전화나 현장에서 확인한 대로 바꿔요. 평점·비교·필터에 바로 반영돼요.</p>

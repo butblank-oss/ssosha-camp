@@ -561,3 +561,14 @@ ul.plain{margin:0;padding-left:18px;display:grid;gap:6px;font-size:15px;color:va
 .eform .elabel:focus-within{outline:none}
 .pin input::-webkit-outer-spin-button,.pin input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
 .pin input[type=number]{-moz-appearance:textfield;appearance:textfield}
+/* 사이트 크기 고치기: 바닥별 줄 */
+.szrows{display:grid;gap:10px}
+.szrow{display:grid;grid-template-columns:96px 1fr 36px;gap:6px 8px;align-items:center;padding:10px;border:1px solid var(--line);border-radius:12px}
+.szrow select,.szrow input{font:inherit;font-size:16px;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--app);color:var(--fg);min-width:0}
+.szrow [name=sn]{grid-column:1/3}
+.szrow .pin input{padding:10px 8px}
+.szdel{grid-row:1;grid-column:3;width:36px;height:36px;border:0;border-radius:10px;background:transparent;color:var(--sub);font-size:16px;cursor:pointer}
+.eform input[type=time]{font:inherit;font-size:16px;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--app);color:var(--fg)}
+.szrow{grid-template-columns:1fr 36px}
+.szrow .pin,.szrow [name=sn]{grid-column:1/3}
+.szrow .szdel{grid-row:1;grid-column:2}
