@@ -31,7 +31,10 @@ loadState(local.get(KEY,null));
 let cmp=new Set();try{cmp=new Set(JSON.parse(localStorage.getItem("camp_note_cmp")||"[]"))}catch(e){}
 let view="home",region="all",sort="dist",q="";const need=new Set();let animate=true;
 function withEdits(d){const e=edits[d.id];if(!e)return d;const c={...d,mine:{}};
-  for(const k in e){const o=e[k];if(!o||!o.st)continue;c.mine[k]=o;
+  for(const k in e){const o=e[k];if(!o||!o.st)continue;
+    /* cf: 캠핏 화면으로 확인한 날. 그날까지 고친 인원·방문객·반려견 값은 캠핏 값으로 덮어요 */
+    if(d.cf&&["ppl","guest","dog2"].includes(k)&&(!o.at||o.at<=d.cf))continue;
+    c.mine[k]=o;
     if(k==="dog2"){c.dog2=o.st;if(o.t)c.dogT=o.t;if(o.st==="ok")c.fit="ok"}
     else if(k==="fire"){c.fire=o.st;if(o.t)c.fireT=o.t}
     else if(k==="w"){c.wst=o.st;c.w=o.st==="no"?"":(o.t||c.w||"전기 있음");const n=+((o.t||"").match(/(\d{3,4})\s*w/i)||[])[1];if(n)c.w11=n>=1100}
@@ -470,7 +473,7 @@ document.addEventListener("click",e=>{
 
 /* ---------- 시작: 데이터 받기 ---------- */
 (async()=>{
-  const V="20261211p";
+  const V="20261211q";
   try{
     const [c,__,_,p]=await Promise.all([fetch("camps.json?v="+V).then(r=>r.json()),fetch("naverphotos.json?v="+V).then(r=>r.ok?r.json():{}).catch(()=>({})).then(x=>{NPHOTO=(x&&x.items)||{}}),fetch("coords.json?v="+V).then(r=>r.ok?r.json():{}).catch(()=>({})).then(x=>{COORD=x||{}}),fetch("gocamping.json",{cache:"no-cache"}).then(r=>r.ok?r.json():{camps:{}}).catch(()=>({camps:{}}))]);
     R=Object.fromEntries(c.regions.map(x=>[x.k,[x.name,x.icon]]));D=c.camps;PICKS=c.picks;DROP=c.drop;CALLS=c.calls;DEFAULT_PICKS=c.defaultPicks||[];GC={camps:{},nearby:[],...p};NEAR=(GC.nearby||[]).map(nearCamp);
