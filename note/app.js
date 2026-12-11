@@ -196,8 +196,10 @@ function render(){
   if(bn)bn.addEventListener("scroll",()=>{const w=bn.firstElementChild.getBoundingClientRect().width+12;document.getElementById("bnpage").textContent=`${Math.min(PICKS.length,Math.round(bn.scrollLeft/w)+1)} / ${PICKS.length}`},{passive:true});
 }
 /* 바텀시트 */
-const sheet=document.getElementById("sheet"),scrim=document.getElementById("scrim");let lastFocus=null,sheetFor=null;
-function openSheet(title,html,forId,bare){
+const sheet=document.getElementById("sheet"),scrim=document.getElementById("scrim");let lastFocus=null,sheetFor=null,sheetBack=null;
+/* 고치기 창처럼 상세에서 열린 창은 닫으면 상세로 돌아가요 */
+function dismissSheet(){if(sheetBack){const id=sheetBack;sheetBack=null;detail(id)}else closeSheet()}
+function openSheet(title,html,forId,bare){sheetBack=null;
   if(!sheet.classList.contains("on"))lastFocus=document.activeElement;sheetFor=forId||null;
   sheet.classList.toggle("bare",!!bare);sheet.scrollTop=0;
   document.getElementById("sheetTitle").textContent=title;document.getElementById("sheetBody").innerHTML=html;
@@ -346,7 +348,7 @@ document.addEventListener("click",e=>{
   if(t.hasAttribute("data-sortmenu")){const m=t.nextElementSibling;const open=m.hidden;closeSortMenus();m.hidden=!open;t.setAttribute("aria-expanded",open);if(open)m.querySelector('[aria-checked="true"]').focus();return}
   if(t.dataset.sortset){sort=t.dataset.sortset;render();const b=document.querySelector("[data-sortmenu]");if(b)b.focus({preventScroll:true});return}
   if(t.hasAttribute("data-reset")){const inSheet=t.closest("#sheet");need.clear();if(!inSheet&&!t.classList.contains("qreset")){region="all";q="";document.getElementById("q").value=""}render();if(inSheet)filterSheet();return}
-  if(t.hasAttribute("data-close")||t.id==="closeSheet"){closeSheet();return}
+  if(t.hasAttribute("data-close")||t.id==="closeSheet"){dismissSheet();return}
   if(t.hasAttribute("data-add")){addSheet();return}
   if(t.dataset.edit){addSheet(added.find(x=>x.id===t.dataset.edit));return}
   if(t.dataset.del){if(t.dataset.armed){delAdded(t.dataset.del)}else{t.dataset.armed="1";t.textContent="한 번 더 누르면 삭제"}return}
@@ -354,8 +356,8 @@ document.addEventListener("click",e=>{
   if(t.id==="openFilter"){e.preventDefault();filterSheet();return}
   if(t.dataset.copy){const s=t.dataset.copy;try{navigator.clipboard.writeText(s).then(()=>{t.textContent="복사됨"},()=>{t.textContent="길게 눌러 복사"})}catch(_){t.textContent="길게 눌러 복사"}}
 });
-scrim.addEventListener("click",closeSheet);
-document.addEventListener("keydown",e=>{if(e.key==="Escape"&&sheet.classList.contains("on"))closeSheet()});
+scrim.addEventListener("click",dismissSheet);
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&sheet.classList.contains("on"))dismissSheet()});
 document.addEventListener("change",e=>{if(e.target.dataset.call!==undefined){const i=+e.target.dataset.call;e.target.checked?checked.add(i):checked.delete(i);persist("calls");render()}});
 document.getElementById("q").addEventListener("input",e=>{q=e.target.value.trim();if(view==="check")location.hash="home";else render()});
 function route(){const h=location.hash.slice(1);view=["home","saved","check"].includes(h)?h:"home";if(h==="solo"){need.clear();need.add("day")}sort="score";if(sheet.classList.contains("on"))closeSheet();animate=true;render();window.scrollTo({top:0})}
@@ -650,7 +652,8 @@ function editCond(id,k,label){const d=all().find(x=>x.id===id);if(!d)return;cons
     ${pre.length?`<p class="elabel" style="margin:0 0 8px">확인한 값 고르기</p><div class="echips" role="group" aria-label="${esc(label)} 값">${pre.map(([l,t,s])=>`<button type="button" class="echip" data-et="${esc(t)}" data-est="${s}" aria-pressed="${cur.t===t}">${esc(l)}</button>`).join("")}</div>`:""}
     <div class="eopts">${opt("ok","✅ 확인됨")}${opt("check","❓ 물어보기")}${opt("no","❌ 안 됨")}</div>
     <label class="elabel">${pre.length?"직접 쓰기":"한 줄 메모"} <small>(비워두면 원래 설명 유지)</small><input name="et" maxlength="80" value="${esc(cur.t||"")}" placeholder="${esc(EHINT[k]||"예: 텐트 옆 주차 OK (11/12 전화)")}"></label>
-    <div class="ebtns">${edits[id]&&edits[id][k]?`<button type="button" class="sbtn ghost" data-ereset="${id}" data-ek="${k}">원래대로</button>`:""}<button type="submit" class="sbtn">저장</button></div></form>`)}
+    <div class="ebtns"><button type="button" class="sbtn ghost" data-eback="${id}" style="margin-right:auto">‹ 취소</button>${edits[id]&&edits[id][k]?`<button type="button" class="sbtn ghost" data-ereset="${id}" data-ek="${k}">원래대로</button>`:""}<button type="submit" class="sbtn">저장</button></div></form>`);sheetBack=id}
+document.addEventListener("click",e=>{const t=e.target.closest("[data-eback]");if(t){sheetBack=null;detail(t.dataset.eback)}});
 document.addEventListener("click",e=>{const c=e.target.closest(".echip");if(!c)return;const f=c.closest("form");
   f.et.value=c.dataset.et;const r=f.querySelector(`input[name="est"][value="${c.dataset.est}"]`);if(r)r.checked=true;
   f.querySelectorAll(".echip").forEach(b=>b.setAttribute("aria-pressed",b===c))});
