@@ -118,6 +118,8 @@ function summary(d){if(d.noji){const t=d.nj||{};return [d.p?"🌿 저렴한 노�
 /* ---------- 지금 주의 · 한 줄 결론 ---------- */
 /* 운영 기간: camps.json의 season {open:[운영하는 달], off:"동계 운영 안 함", t:"4~11월 운영"}. 이번 달이 빠져 있으면 휴장 표시 */
 function seasonOff(d){const o=d.season&&d.season.open;if(!o)return "";const m=new Date().getMonth()+1;return o.includes(m)?"":`❄️ ${d.season.off||m+"월 휴장"} · ${d.season.t}`}
+/* 겨울(12~2월)에 난로 금지인 곳: 빨간 경고 말고 노란 주의만 (추천·필터는 그대로) */
+function winterWarn(d){const m=new Date().getMonth()+1;return [12,1,2].includes(m)&&d.heat&&d.heat.st==="no"&&!seasonOff(d)?"❄️ 난로 금지 · 한겨울 1박은 추워요 (당일 캠프닉 추천)":""}
 function alertsOf(d){const so=seasonOff(d);return (so?[so]:[]).concat(alertsOf0(d))}
 function alertsOf0(d){const now=new Date();const md=`${String(now.getMonth()+1).padStart(2,"0")}-${String(now.getDate()).padStart(2,"0")}`;const ymd=now.toISOString().slice(0,10);
   return (d.alert||[]).filter(a=>a.from&&a.to?(a.from<=a.to?md>=a.from&&md<=a.to:md>=a.from||md<=a.to):a.until?ymd<=a.until:true).map(a=>a.t)}
@@ -151,8 +153,8 @@ function kindTags(d){const t=[];if(stayOk(d))t.push(`<i class="kt stay">🏕️ 
 function metaLine(d){const a=[dist(d)];const sz=(d.sz||"").match(/\d+(?:\.\d+)?\s*[x×]\s*\d+(?:\.\d+)?\s*m?/);if(sz)a.push(sz[0].replace(/\s/g,"").replace(/m?$/,"m"));
   const noTent=d.tent===false||(d.noji&&d.nj&&d.nj.tarp&&d.nj.tarp.st==="no");if(noTent)a.push("텐트 불가");
   if(d.noji)a.push("노지");else if(d.fire==="ok")a.push("장작");if(!stayOk(d)&&dayOk(d))a.push("당일만");else if(dayOk(d)&&!d.noji)a.push("당일");return a.join(" · ")}
-function rowFlag(d){const al=alertsOf(d);if(al.length)return `<small class="rf no">${esc(al[0])}</small>`;
-  if(farDog(d)){const s=dogState(d);return `<small class="rf ${s}">${s==="ok"?"반려견 동반 가능":s==="no"?"반려견 동반 안 됨":"반려견 동반 확인 필요"}</small>`}return ""}
+function rowFlag(d){const al=alertsOf(d);if(al.length)return `<small class="rf no">${esc(al[0])}</small>`;const ww=winterWarn(d);const wf=ww?`<small class="rf check">${esc(ww)}</small>`:"";
+  if(farDog(d)){const s=dogState(d);return wf+`<small class="rf ${s}">${s==="ok"?"반려견 동반 가능":s==="no"?"반려견 동반 안 됨":"반려견 동반 확인 필요"}</small>`}return wf}
 function card(d){return `<button class="row" data-open="${d.id}"><span class="rph">${thumb(d,"m")}</span><span class="rm"><b>${esc(d.n)}${isPick(d)?' <i class="pk" aria-label="지쏘 픽">💚</i>':""}</b><small>${esc(metaLine(d))}</small>${rowFlag(d)}</span><span class="rr"><b>${priceLbl(d)}</b><small>${mine(d)?"내 ★ "+mine(d).star.toFixed(1):"★ "+expected(d).toFixed(1)}</small></span></button>`}
 function mini(d){return `<button class="mini" data-open="${d.id}"><span class="ph">${thumb(d,"m")}</span><b>${esc(d.n)}</b><small>${starTag(d,true)} · ${dist(d)}${d.near&&d.g.pet?` · 🐶 ${esc(d.g.pet)}`:""}${d.rv?` · ${RVL[d.rv.lv][0]}`:""}</small><span class="pr">${priceLbl(d)}<small style="font-weight:400">${perLbl(d)}</small></span></button>`}
 function emptyBox(t,s){return `<div class="empty"><b>${t}</b><span>${s}</span>${need.size||region!=="all"||q?'<button class="link" data-reset>조건 초기화</button>':""}</div>`}
@@ -281,7 +283,7 @@ function detail(id){
     <p class="dmeta">${(R[d.r]||["지역 미입력"])[0]} · 집에서 차로 ${dist(d)}</p>
     ${d.a?`<p class="daddr"><span>${esc(d.a)}</span><button class="copy" data-copy="${esc(d.a)}">복사</button></p>`:""}
     <div class="dacts"><button type="button" class="dact" data-pick-toggle="${d.id}" aria-pressed="${isPick(d)}">${isPick(d)?"💚 지쏘 픽":"🤍 픽"}</button>${heart}<button type="button" class="dact cmpbtn in" data-cmp="${d.id}" aria-pressed="${cmp.has(d.id)}">${cmp.has(d.id)?"✓ 비교 담음":"＋ 비교에 담기"}</button></div>
-    ${alertsOf(d).map(t=>`<p class="alertbox">${esc(t)}</p>`).join("")}</div></section>
+    ${alertsOf(d).map(t=>`<p class="alertbox">${esc(t)}</p>`).join("")}${winterWarn(d)?`<p class="alertbox soft">${esc(winterWarn(d))}</p>`:""}</div></section>
    <section class="dc sum">${verdict(d,true)}${scoreBox(d)}</section>
    <section class="dc"><h4 class="dh">캠핑장 정보 <small>눌러서 고칠 수 있어요</small></h4><div class="clist">${c}</div></section>
    ${asks.length?`<section class="dc"><h4 class="dh">전화로 확인할 것</h4><ul class="plain">${asks.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></section>`:""}
@@ -468,7 +470,7 @@ document.addEventListener("click",e=>{
 
 /* ---------- 시작: 데이터 받기 ---------- */
 (async()=>{
-  const V="20261211l";
+  const V="20261211m";
   try{
     const [c,__,_,p]=await Promise.all([fetch("camps.json?v="+V).then(r=>r.json()),fetch("naverphotos.json?v="+V).then(r=>r.ok?r.json():{}).catch(()=>({})).then(x=>{NPHOTO=(x&&x.items)||{}}),fetch("coords.json?v="+V).then(r=>r.ok?r.json():{}).catch(()=>({})).then(x=>{COORD=x||{}}),fetch("gocamping.json",{cache:"no-cache"}).then(r=>r.ok?r.json():{camps:{}}).catch(()=>({camps:{}}))]);
     R=Object.fromEntries(c.regions.map(x=>[x.k,[x.name,x.icon]]));D=c.camps;PICKS=c.picks;DROP=c.drop;CALLS=c.calls;DEFAULT_PICKS=c.defaultPicks||[];GC={camps:{},nearby:[],...p};NEAR=(GC.nearby||[]).map(nearCamp);

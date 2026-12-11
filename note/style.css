@@ -574,3 +574,5 @@ ul.plain{margin:0;padding-left:18px;display:grid;gap:6px;font-size:15px;color:va
 .szrow .szdel{grid-row:1;grid-column:2}
 .esec{margin:22px 0 10px;padding-top:16px;border-top:1px solid var(--line);font-size:15px;font-weight:700}
 .eform .eopt:focus-within{outline:none}
+.alertbox.soft{background:var(--warn-soft,#fff4d6);color:var(--warn)}
+.row .rm small.rf+small.rf{display:block}
