@@ -37,6 +37,8 @@ function withEdits(d){const e=edits[d.id];if(!e)return d;const c={...d,mine:{}};
     else if(k==="w"){c.wst=o.st;c.w=o.st==="no"?"":(o.t||c.w||"전기 있음");const n=+((o.t||"").match(/(\d{3,4})\s*w/i)||[])[1];if(n)c.w11=n>=1100}
     else if(k==="sz"){c.szSt=o.st;if(o.t)c.sz=o.t}
     else if(k==="mt"){c.mtSt=o.st;if(o.t)c.mt=o.t}
+    else if(k==="ppl"){c.pplSt=o.st;if(o.t)c.pplT=o.t}
+    else if(k==="guest"){c.guestSt=o.st;if(o.t)c.guestT=o.t}
     else if(k==="fence"){c.fenceSt=o.st;c.fence=o.st==="ok";if(o.t)c.fenceT=o.t}
     else if(k==="day"){c.daySt=o.st;if(o.t)c.dayT=o.t}
     else if(k==="auto"){c.auto=o.st==="ok"?true:o.st==="check"?"check":false;if(o.t)c.autoT=o.t}
@@ -205,8 +207,10 @@ function openSheet(title,html,forId,bare){
 function closeSheet(){sheet.classList.remove("on");scrim.classList.remove("on");document.documentElement.style.overflow="";sheetFor=null;
   setTimeout(()=>{if(!sheet.classList.contains("on"))sheet.hidden=true},430);if(lastFocus)lastFocus.focus({preventScroll:true})}
 const STW_T={ok:"가능",check:"확인 필요",no:"안 됨"};
+/* 인원: camps.json의 ppl {base,max,add,guest,guestT}. 내가 고친 값(pplT)이 있으면 그걸 먼저 보여줘요 */
+function pplText(d){if(d.pplT)return d.pplT;const p=d.ppl||{};return [p.base?`기준 ${String(p.base).replace(/^기준\s*/,"")}`:"",p.max||"",p.add||""].filter(Boolean).join(" · ")}
 function cond(icon,label,state,text,ek,d){const m=d&&d.mine&&d.mine[ek];const st=state==="ok"?"ok":state==="no"?"no":"check";
-  const word=["sz","mt"].includes(ek)?(st==="check"?"확인 필요":""):STW_T[st];
+  const word=["sz","mt","ppl"].includes(ek)?(st==="check"?"확인 필요":""):STW_T[st];
   const inner=`<i class="ci" aria-hidden="true">${ICO[icon]?ic(ICO[icon]):icon}</i><span class="cl"><b>${label}${m?' <em class="minetag">내가 확인</em>':""}</b><small>${esc(text)}</small></span>${word?`<span class="cs ${st}">${word}</span>`:""}`;
   return ek&&d&&!d.user?`<button type="button" class="crow" data-econd="${d.id}" data-ek="${ek}" data-el="${esc(label)}" aria-label="${esc(label)} 고치기">${inner}<span class="chev" aria-hidden="true">›</span></button>`:`<div class="crow">${inner}</div>`}
 function gallery(d){
@@ -248,6 +252,8 @@ function detail(id){
   else{
   c+=cond("📐","사이트 크기",d.szSt||(d.sz?"ok":"check"),d.sz||"정보 없음 · 예약 화면이나 후기에서 확인","sz",d);
   c+=cond("🌙","매너타임",d.mtSt||(d.mt?"ok":"check"),d.mt||"정보 없음","mt",d);
+  c+=cond("👥","인원",d.pplSt||(pplText(d)?"ok":"check"),pplText(d)||"기준·최대 인원 정보 없음 · 예약 화면에서 확인","ppl",d);
+  c+=cond("🙋","방문객 (초대)",d.guestSt||((d.ppl||{}).guest)||"check",d.guestT||((d.ppl||{}).guestT)||({ok:"방문객 가능",no:"방문객 금지"}[(d.ppl||{}).guest]||"정보 없음 · 친구 부를 땐 전화로 확인"),"guest",d);
   c+=cond("🐶",farDog(d)?"반려견 2마리":"반려견 (가까워서 참고만)",d.dog2||"check",d.dogT||"정보 없음","dog2",d);
   c+=cond("🔥","장작 불멍",d.fire==="ok"?"ok":d.fire==="no"?"no":"check",d.fireT||(d.fire==="ok"?"화로대 사용 가능":d.fire==="no"?"금지":"정책에 없어서 확인 필요"),"fire",d);
   c+=cond("⚡","전기",d.wst||(d.w?"ok":"check"),d.w||(d.wst==="no"?"전기 없음":"정책에 W 표기 없음 · 전기장판은 대부분 OK"),"w",d);
@@ -620,6 +626,8 @@ const EPRESET={
   w:[["600W","600W","ok"],["1kW","1000W (1kW)","ok"],["1.1kW","1100W","ok"],["1.5kW 이상","1500W 이상","ok"],["전기 없음","전기 없음","no"]],
   fire:[["화로대 OK","화로대 사용 가능","ok"],["장작 반입 OK","장작 가져가도 돼요","ok"],["장작은 현장 구매만","장작은 캠핑장에서 사야 해요","ok"],["숯만 가능","숯만 가능 (장작 불멍 금지)","no"],["불 금지","화기 금지","no"]],
   sz:[["5×5m","5×5m","ok"],["6×6m","6×6m","ok"],["7×7m","7×7m","ok"],["8×8m","8×8m","ok"],["10×10m 이상","10×10m 이상","ok"]],
+  ppl:[["2인 기준","기준 2인","ok"],["성인2+아이2","기준 성인2+아이2","ok"],["4인 기준","기준 4인","ok"],["추가 1인 1만 원","추가 1인 10,000원","ok"],["추가 인원 불가","추가 인원 불가","check"]],
+  guest:[["방문객 무료","방문객 가능 (무료)","ok"],["방문객 유료","방문객 가능 (1인 요금 있음)","ok"],["낮에만 가능","방문객은 22시 전 퇴장","ok"],["방문객 금지","방문객 금지","no"]],
   mt:[["22시~07시","22:00 ~ 다음날 07:00","ok"],["22시~08시","22:00 ~ 다음날 08:00","ok"],["23시~07시","23:00 ~ 다음날 07:00","ok"],["23시~08시","23:00 ~ 다음날 08:00","ok"]],
   auto:[["차 옆 주차","차를 사이트 옆에","ok"],["일부 사이트만","일부 사이트만 차 옆 주차","check"],["주차장에서 걸어서","주차장에서 걸어서 이동","no"]],
   fence:[["펜스 있음","펜스 있어요","ok"],["일부 사이트만","일부 사이트만 펜스","check"],["펜스 없음","펜스 없어요","no"]],
@@ -632,7 +640,7 @@ const EPRESET={
   toilet:[["화장실 가까움","화장실 가까워요","ok"],["조금 걸어요","화장실까지 조금 걸어요","check"],["화장실 없음","화장실 없어요","no"]],
   park:[["바로 앞 주차","바로 앞에 주차","ok"],["조금 걸어요","주차하고 조금 걸어요","check"],["주차 어려움","주차가 어려워요","no"]],
 };
-const ECUR={w:d=>d.w,fire:d=>d.fireT,sz:d=>d.sz,mt:d=>d.mt,auto:d=>d.autoT,fence:d=>d.fenceT,heat:d=>d.heat&&d.heat.t,day:d=>d.dayT,dog2:d=>d.dogT};
+const ECUR={ppl:d=>pplText(d),guest:d=>d.guestT||(d.ppl||{}).guestT,w:d=>d.w,fire:d=>d.fireT,sz:d=>d.sz,mt:d=>d.mt,auto:d=>d.autoT,fence:d=>d.fenceT,heat:d=>d.heat&&d.heat.t,day:d=>d.dayT,dog2:d=>d.dogT};
 const EHINT={w:"예: 1100W (12/11 전화) · 숫자에 W를 붙이면 전기 계산에 반영돼요",sz:"예: 데크 6×8m",mt:"예: 22:00 ~ 다음날 08:00"};
 function editCond(id,k,label){const d=all().find(x=>x.id===id);if(!d)return;const cur=(edits[id]||{})[k]||{};
   const now=(ECUR[k]&&ECUR[k](d))||"";const pre=EPRESET[k]||[];
